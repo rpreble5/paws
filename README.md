@@ -45,6 +45,7 @@ Put 4:3 pictures in `docs/images`, then edit `docs/movies.json`:
 - `game`: which game it belongs to. 0 saves it as an extra
 - `title`, `year`, and `also` (other answers to accept)
 - `image`: for example `images/titanic.jpg`
+- `still`: optional, the real movie frame to show with the year
 - `x`, `y`: where the zoom starts, in percent from the left and top
 - `zoom`: how close it starts (14 is very close, 6 is easier)
 

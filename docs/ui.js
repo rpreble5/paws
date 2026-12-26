@@ -114,10 +114,11 @@
         if (s.upcoming) new Image().src = s.upcoming;
         countdown('.due strong');
       }
-      const box = label => `<div class="box"><p class="kind">Be kind, rewind</p><img alt="The full scene" src="${esc(s.image)}"><div class="label"><h2>${esc(s.title)}</h2><span>${esc(label)}</span></div></div>`;
+      const box = label => `<div class="box"><p class="kind">Be kind, rewind</p>${s.phase === 'reveal' && s.still ? `<div class="real"><img alt="The real movie" src="${esc(s.still)}"><img class="ours" alt="Our version" src="${esc(s.image)}"></div>` : `<img alt="The full scene" src="${esc(s.image)}">`}<div class="label"><h2>${esc(s.title)}</h2><span>${esc(label)}</span></div></div>`;
       if (s.phase === 'year') {
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal asking${s.players.length > 5 ? ' full' : ''}">${box('Year?')}
           <div class="side"><h3>Bonus: what year? <strong class="left"></strong></h3><ol class="said"></ol></div></div>`;
+        if (s.still) new Image().src = s.still;           // ready for the reveal
         asking(s);
       }
       if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal">${box(s.year)}

@@ -181,6 +181,7 @@
         }))
       };
       if (m && tv) Object.assign(s, { image: m.image, x: m.x, y: m.y, zoom: m.zoom, upcoming: this.deck[this.round + 1]?.image });
+      if (m && tv && (this.phase === 'year' || this.phase === 'reveal')) s.still = m.still;
       if (m && (this.phase === 'reveal' || this.phase === 'year')) s.title = m.title;
       if (m && this.phase === 'reveal') s.year = m.year;
       if (!tv) s.you = this.players.findIndex(p => p.id === id);
