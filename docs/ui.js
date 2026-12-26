@@ -60,14 +60,20 @@
       const label = () => { const on = sound.live() && !sound.isMuted(); b.innerHTML = icon(on) + (sound.live() ? '' : '<span>Turn on sound</span>'); b.setAttribute('aria-label', !sound.live() ? 'Turn on sound' : on ? 'Mute' : 'Unmute'); };
       b.className = 'sound'; b.type = 'button'; label(); sound.onchange(label);
       b.addEventListener('click', () => { if (!sound.live()) { sound.unlock(); if (sound.isMuted()) sound.mute(false); } else sound.mute(); b.blur(); });
-      el.after(b);
+      // Music volume: always there in the lobby, otherwise when the mouse is on the speaker. Arrow keys work any time.
+      const bar = document.createElement('div'), vol = document.createElement('input');
+      bar.className = 'sound-bar'; Object.assign(vol, { type: 'range', min: 0, max: 100, step: 5, value: sound.volume() });
+      vol.setAttribute('aria-label', 'Music volume'); vol.addEventListener('input', () => sound.setVolume(Number(vol.value))); vol.addEventListener('change', () => vol.blur());
+      sound.onchange(() => { vol.value = sound.volume(); });
+      bar.append(vol, b); el.after(bar);
+      addEventListener('keydown', e => { const d = { ArrowUp: 5, ArrowDown: -5 }[e.key]; if (d && !/INPUT/.test(e.target.tagName)) { e.preventDefault(); sound.setVolume(sound.volume() + d); } });
       // Any other click or key press on this screen also switches the sound on.
-      const wake = e => { if (!sound.live() && !b.contains(e.target)) sound.unlock(); };
+      const wake = e => { if (!sound.live() && !bar.contains(e.target)) sound.unlock(); };
       addEventListener('pointerup', wake); addEventListener('keydown', wake);
       addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !/INPUT/.test(e.target.tagName)) sound.mute(); });
     }
     const join = invite(address), scan = join.includes('class="qr');
-    let raf, was, due, worth;
+    let raf, was, due, worth, show;
     el.classList.add('tv');
     el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
     const chips = s => s.players.map(p => `<li>${head(p.kind, p.color)}<b>${esc(p.name)}</b></li>`).join('');
@@ -95,13 +101,32 @@
       el.querySelector('img').style.transform = `scale(${s.zoom ** (1 - s.stage / (s.stages - 1))})`;
       due = performance.now() - s.elapsed + s.ms;
     };
+    const awards = s => s.awards?.length ? `<ul class="awards">${s.awards.map(a => `<li><b>${esc(a.title)}</b><span>${a.who.map(esc).join(' & ')}<small>${esc(a.why)}</small></span></li>`).join('')}</ul>` : '';
+    // After a while on the scores, the game's pictures go by, next to the real frames. Then back to the scores.
+    const gallery = s => {
+      const pics = s.gallery || [], wall = document.createElement('div');
+      let i = -1;
+      wall.className = 'gallery'; wall.hidden = true; el.append(wall);
+      const later = ms => { clearTimeout(show); show = setTimeout(turn, ms); };
+      function turn() {
+        if (!wall.isConnected || !pics.length) return;
+        if (++i >= pics.length) { i = -1; wall.hidden = true; return later(15000); }
+        const m = pics[i], next = pics[i + 1];
+        wall.hidden = false;
+        wall.innerHTML = `<div class="pair-up${m.still ? '' : ' one'}"><img alt="Our version" src="${esc(m.image)}">${m.still ? `<img alt="The real movie" src="${esc(m.still)}">` : ''}</div><h2>${esc(m.title)} <span>${esc(m.year)}</span></h2>`;
+        if (next) for (const src of [next.image, next.still]) if (src) new Image().src = src;
+        later(6000);
+      }
+      wall.addEventListener('click', () => { i = -1; wall.hidden = true; later(15000); });
+      later(15000);
+    };
     return s => {
       sound?.state(s);
-      const key = s.phase + s.round;
-      if (s.phase === 'reveal' && key === was) return;
+      const key = s.phase + s.round + (s.phase === 'half' || s.phase === 'final' ? '.' + s.players.length : '');
+      if (['reveal', 'half', 'final'].includes(s.phase) && key === was) return;
       if (s.phase === 'play' && key === was) return step(s);
       if (s.phase === 'year' && key === was) return asking(s);
-      was = key; cancelAnimationFrame(raf);
+      was = key; cancelAnimationFrame(raf); clearTimeout(show);
       if (s.phase === 'lobby') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="lobby">${sign}
         <div class="counter${scan ? ' scan' : ''}">${join}<div class="desk">${scan ? '<h2>Scan to become a member</h2>' : ''}
         <ul class="chips">${chips(s) || '<li class="none">Waiting for the first member</li>'}</ul>
@@ -126,11 +151,12 @@
         <button data-next>${s.nth < s.of ? 'Next rental' : 'See the scores'}</button></div></div>`;
       if (s.phase === 'reveal') updateScores(el, s, sound);
       if (s.phase === 'half') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
-        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p></div>
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p>${awards(s)}</div>
         <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
       if (s.phase === 'final') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
-        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.map(p => esc(p.name)).join(' & ')}</p></div>
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 2 ? w.length + '-way tie!' : w.map(p => esc(p.name)).join(' & ')}</p>${awards(s)}</div>
         <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Happy holidays!</p><button data-next>Back to the lobby</button></div></div>`; }
+      if (s.phase === 'half' || s.phase === 'final') gallery(s);
     };
   }
 

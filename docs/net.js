@@ -9,7 +9,7 @@
   function host(game, ready, status) {
     let code, peer, tries = 0;
     const phones = new Map();                          // connection -> { id, seen }
-    try { code = sessionStorage.pawsCode; } catch {}
+    try { code = localStorage.pawsCode; } catch {}
     const send = (c, m) => { if (c.open) c.send(m); };
     const push = () => phones.forEach((p, c) => { if (p.id) send(c, { view: game.view(p.id) }); });
     const drop = c => {
@@ -38,7 +38,7 @@
     function open() {
       code = code || newCode();
       peer = make(NAME + code);
-      peer.on('open', () => { try { sessionStorage.pawsCode = code; } catch {} tries = 0; status(''); ready(code); });
+      peer.on('open', () => { try { localStorage.pawsCode = code; } catch {} tries = 0; status(''); ready(code); });
       peer.on('connection', c => {
         phones.set(c, { id: '', seen: Date.now() });
         c.on('data', m => hear(c, m)); c.on('close', () => drop(c)); c.on('error', () => drop(c));
@@ -56,8 +56,10 @@
       });
     }
     setInterval(() => phones.forEach((p, c) => { if (Date.now() - p.seen > 12000) drop(c); }), 3000);
+    // Lets go of the code at once, so phones and a refreshed page can reconnect quickly.
+    addEventListener('pagehide', () => peer?.destroy());
     open();
-    return { push };
+    return { push, here: id => [...phones.values()].some(p => p.id === id) };
   }
 
   // Phone side. Keeps trying to get back in after the phone sleeps or the wifi drops.

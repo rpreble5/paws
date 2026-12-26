@@ -75,21 +75,22 @@
   }
 
   function create() {
-    let ctx, s, was, mode = 'store', stage = 0, n = 0, at = 0, ticks = [], muted = false, song, level, track = Math.random() * SONGS.length | 0, fails = 0;
+    let ctx, s, was, mode = 'store', stage = 0, n = 0, at = 0, ticks = [], muted = false, volume = 50, song, level, track = Math.random() * SONGS.length | 0, fails = 0;
     const listeners = [];
-    try { muted = localStorage.pawsMuted === '1'; } catch {}
+    try { muted = localStorage.pawsMuted === '1'; volume = Math.min(100, Math.max(0, Number(localStorage.pawsMusic ?? 50))); } catch {}
+    const loud = () => (mode === 'guess' ? QUIET : LOUD) * (volume / 50) ** 1.5;      // 50 is the normal level
     const live = () => !!ctx && ctx.state === 'running';
     const tell = () => listeners.forEach(f => f());
     const play = name => live() && s.play(name);
     const setMode = m => {
       if (m === mode) return;
       mode = m; n = 0; at = 0;
-      if (level) level.gain.setTargetAtTime(m === 'guess' ? QUIET : LOUD, ctx.currentTime, .5);
+      if (level) level.gain.setTargetAtTime(loud(), ctx.currentTime, .5);
     };
     const songs = () => SONGS.length > 0 && fails < SONGS.length;
     function nextSong() { song.src = SONGS[track++ % SONGS.length]; song.play().catch(() => {}); }
     function startSongs() {
-      song = new Audio(); level = ctx.createGain(); level.gain.value = mode === 'guess' ? QUIET : LOUD;
+      song = new Audio(); level = ctx.createGain(); level.gain.value = loud();
       ctx.createMediaElementSource(song).connect(level); level.connect(s.master);
       song.addEventListener('playing', () => { fails = 0; });
       song.addEventListener('ended', nextSong);
@@ -103,12 +104,19 @@
       while (at < ctx.currentTime + .35) { s[mode](n++, at, beat, stage); at += beat / 4; }
     }
     return {
+      volume: () => volume,
+      setVolume(v) {                                              // music only; effects stay the same
+        volume = Math.min(100, Math.max(0, v)); try { localStorage.pawsMusic = volume; } catch {}
+        if (level) level.gain.setTargetAtTime(loud(), ctx.currentTime, .05);
+        if (s) s.music.gain.setTargetAtTime(.8 * (volume / 50) ** 1.5, ctx.currentTime, .05);
+        tell();
+      },
       live, play, isMuted: () => muted, onchange: f => listeners.push(f),
       unlock() {                                                  // browsers only allow sound after a click or key press
         if (!ctx) {
           const AC = root.AudioContext || root.webkitAudioContext;
           if (!AC) return;
-          ctx = new AC(); s = synth(ctx); s.master.gain.value = muted ? 0 : 1;
+          ctx = new AC(); s = synth(ctx); s.master.gain.value = muted ? 0 : 1; s.music.gain.value = .8 * (volume / 50) ** 1.5;
           ctx.onstatechange = tell; setInterval(pump, 100);
           if (songs()) startSongs();
         } else if (song?.paused) song.play().catch(() => {});

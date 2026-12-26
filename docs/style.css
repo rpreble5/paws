@@ -105,3 +105,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .real{position:relative;aspect-ratio:4/3}.box .real img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;object-position:right top;animation:real .7s}
 .box .real .ours{inset:auto auto .7em -1.1em;width:40%;height:auto;aspect-ratio:4/3;object-fit:cover;border:.3em solid #fff;box-shadow:0 .2em .7em #000b;transform:rotate(-4deg);animation:none}
 @keyframes real{from{opacity:0}}
+/* Music volume */
+.sound-bar{position:absolute;right:.6em;top:.6em;z-index:3;display:flex;align-items:center;gap:.6em;font-size:max(12px,min(1.5cqw,2.6cqh))}.sound-bar .sound,.tvwrap:has(.film) .sound-bar .sound{position:static}.tvwrap:has(.film) .sound-bar{top:.3em}
+.sound-bar input{width:8em;accent-color:var(--sun);visibility:hidden;cursor:pointer}.tvwrap:has(.lobby) .sound-bar input,.sound-bar:hover input,.sound-bar input:focus-visible{visibility:visible}.sound-bar:hover{background:var(--ink);border-radius:.4em}.sound-bar input{pointer-events:none}.tvwrap:has(.lobby) .sound-bar input,.sound-bar:hover input{pointer-events:auto}
+/* Prizes and the picture show */
+.frame .photo .pet{width:7em;height:7em}.awards{margin-top:.7em;display:grid;gap:.3em;text-align:left}.awards li{display:flex;align-items:center;gap:.6em;background:var(--paper);color:var(--ink);border-radius:.25em;padding:.25em .5em}.awards b{flex:1;font-size:.95em}.awards span{text-align:right;font-weight:700;font-size:.9em;line-height:1.15}.awards small{display:block;font-weight:400;font-size:.8em}
+.gallery{position:absolute;inset:0;z-index:1;background:var(--ink);color:var(--paper);display:grid;grid-template-rows:1fr auto;padding:1.6em 1.6em 1em;gap:.8em;cursor:pointer}.gallery[hidden]{display:none}
+.pair-up{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2em}.pair-up.one{grid-template-columns:1fr}.pair-up img{width:100%;height:100%;min-height:0;object-fit:contain;animation:real .8s}
+.gallery h2{font:400 1.7em/1.1 'Bowlby One',Impact,sans-serif;text-align:center}.gallery h2 span{color:var(--sun)}
+.again{position:fixed;left:50%;bottom:11vh;translate:-50% 0;z-index:9;background:var(--ink);color:var(--paper);padding:8px 10px 8px 16px;border-radius:8px;font-size:17px;display:flex;align-items:center;gap:12px}.again[hidden]{display:none}.again button{font-size:15px;padding:.45em .8em}
+.frame:has(.awards){padding:.9em 1em}.frame:has(.awards) h2{font-size:1.2em}.frame:has(.awards) .photo{margin:.6em 0}.frame:has(.awards) .photo .pet{width:6em;height:6em}

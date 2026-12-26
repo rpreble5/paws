@@ -9,6 +9,7 @@ while everybody guesses the movie on their phone.
 2. Scan the QR code with each phone.
 
 The game runs in the TV's browser, so keep that page open. Phones connect straight to it.
+It saves as you play, so if the page is refreshed or closed by accident, open it again on the same browser.
 [PeerJS](https://peerjs.com)'s free public service introduces them, so both need internet access.
 To host your own copy on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, `/docs`.
 
@@ -34,7 +35,7 @@ A step lasts up to 30 seconds and ends as soon as everybody has guessed or skipp
 Then the TV shows what everybody guessed, and there's a bonus for the year:
 300 points for the exact year, 200 within 2 years, 100 within 5.
 
-Press M on the TV computer to mute.
+Press M on the TV computer to mute, or the up and down arrows to change the music volume.
 The songs are in `docs/music`, listed at the top of `docs/sound.js`.
 To turn off the holiday decorations, set `HOLIDAY` to `false` in `docs/ui.js`.
 
