@@ -1,8 +1,8 @@
 // Background songs, and sound effects made with the browser's own synthesizer. Plays on the TV only.
 // If the songs can't load, simple synthesizer music plays instead. An empty list always uses that.
 (function (root) {
-  const SONGS = ['music/jingle-1.mp3', 'music/jingle-2.mp3', 'music/jingle-3.mp3'];
-  const LOUD = .3, QUIET = .17;                                  // song volume, and while people guess
+  const SONGS = ['music/jingle-1.mp3', 'music/frosty-1.mp3', 'music/jingle-2.mp3', 'music/frosty-2.mp3', 'music/jingle-3.mp3'];
+  const LOUD = .15, QUIET = .08;                                  // song volume, and while people guess
   const hz = n => 440 * 2 ** ((n - 69) / 12);                     // MIDI note number to pitch
 
   function synth(ctx) {
