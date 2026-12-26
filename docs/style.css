@@ -92,3 +92,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .asking.full .said p{-webkit-line-clamp:2;font-size:.76em}.asking.full .said li{padding-block:.18em}
 .reveal .label h2{font-size:1.3em}.asking.full .said b{font-size:.88em}.asking.full .side{gap:.3em;padding-block:.6em}
 .desk .go{gap:.4em!important}.desk .go button{font-size:.86em!important;padding-inline:.6em!important}
+.desk .go{align-items:center}.desk .go b{font:400 1.05em 'Bowlby One',Impact,sans-serif;margin-right:.2em}.desk .go button[aria-label]{font-size:1.05em!important;padding-inline:.85em!important}

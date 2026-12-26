@@ -1,7 +1,6 @@
 [
   {"game": 1, "title": "The Matrix", "year": 1999, "image": "images/matrix.jpg", "x": 35, "y": 74, "zoom": 11},
   {"game": 1, "title": "Big", "year": 1988, "image": "images/big.jpg", "x": 33, "y": 55, "zoom": 11},
-  {"game": 1, "title": "Home Alone", "year": 1990, "image": "images/home-alone.jpg", "x": 26, "y": 62, "zoom": 11},
   {"game": 1, "title": "Jurassic Park", "year": 1993, "image": "images/jurassic.jpg", "x": 64, "y": 2, "zoom": 11},
   {"game": 1, "title": "Titanic", "year": 1997, "image": "images/titanic.jpg", "x": 62, "y": 96, "zoom": 11},
   {"game": 1, "title": "Raiders of the Lost Ark", "year": 1981, "image": "images/raiders.jpg", "x": 45, "y": 95, "zoom": 11, "also": ["Indiana Jones", "Indiana Jones and the Raiders of the Lost Ark", "Indiana Jones Raiders of the Lost Ark"]},
@@ -37,5 +36,12 @@
   {"game": 5, "title": "Say Anything...", "year": 1989, "image": "images/sayanything.jpg", "x": 36, "y": 70, "zoom": 11},
   {"game": 5, "title": "Interstellar", "year": 2014, "image": "images/interstellar.jpg", "x": 52, "y": 42, "zoom": 11},
   {"game": 5, "title": "Risky Business", "year": 1983, "image": "images/risky.jpg", "x": 62, "y": 96, "zoom": 11},
-  {"game": 5, "title": "Ghost", "year": 1990, "image": "images/ghost.jpg", "x": 36, "y": 15, "zoom": 11}
+  {"game": 5, "title": "Ghost", "year": 1990, "image": "images/ghost.jpg", "x": 36, "y": 15, "zoom": 11},
+  {"game": 6, "title": "Home Alone", "year": 1990, "image": "images/home-alone.jpg", "x": 26, "y": 62, "zoom": 11},
+  {"game": 6, "title": "Pocahontas", "year": 1995, "image": "images/pocahontas.jpg", "x": 55, "y": 12, "zoom": 11},
+  {"game": 6, "title": "Lady and the Tramp", "year": 1955, "image": "images/lady.jpg", "x": 62, "y": 5, "zoom": 11},
+  {"game": 6, "title": "The Lion King", "year": 1994, "image": "images/lionking.jpg", "x": 50, "y": 14, "zoom": 11},
+  {"game": 6, "title": "Toy Story", "year": 1995, "image": "images/toystory.jpg", "x": 55, "y": 97, "zoom": 11},
+  {"game": 6, "title": "The Hangover", "year": 2009, "image": "images/hangover.jpg", "x": 68, "y": 12, "zoom": 11},
+  {"game": 6, "title": "Ace Ventura: When Nature Calls", "year": 1995, "image": "images/ace.jpg", "x": 33, "y": 30, "zoom": 11, "also": ["Ace Ventura", "Ace Ventura 2", "When Nature Calls"]}
 ]
