@@ -1,0 +1,178 @@
+// Draws the TV screen and the phone screen. Both take the state from game.js.
+(function (root) {
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const head = (kind, c) => `<svg class="pet" viewBox="0 0 100 100" aria-hidden="true">${kind === 'cat'
+    ? `<path d="M18 50 17 10 41 25h18L83 10l-1 40c4 26-12 40-32 40S14 76 18 50z" fill="${c}"/><path d="m24 21 2 16 10-9zM76 21l-2 16-10-9z" fill="#e88f8f"/><path d="M6 58l22 4M6 72l22-3M94 58l-22 4M94 72l-22-3" stroke="#1c1a22" stroke-width="2"/>`
+    : `<ellipse cx="50" cy="50" rx="33" ry="38" fill="${c}"/><path d="M24 17C4 17 2 52 10 68c12 4 18-14 20-32zM76 17c20 0 22 35 14 51-12 4-18-14-20-32z" fill="#6b3f2a"/><ellipse cx="50" cy="68" rx="20" ry="16" fill="#fff6e6"/><path d="M44 76h12v9a6 6 0 0 1-12 0z" fill="#ef6f7c"/>`}
+    <circle cx="37" cy="47" r="5" fill="#1c1a22"/><circle cx="63" cy="47" r="5" fill="#1c1a22"/><path d="M43 60h14l-7 8z" fill="#1c1a22"/><path d="M50 67v5m0 0q-6 7-12 1m12-1q6 7 12 1" fill="none" stroke="#1c1a22" stroke-width="2.5"/></svg>`;
+  const ranked = s => [...s.players].sort((a, b) => b.score - a.score);
+  const TAPES = ['#c8372d', '#f4b62c', '#1d1b24', '#f7ead0', '#2c4f9e', '#1d1b24', '#e77f34', '#7a2f56', '#f7ead0', '#1d1b24', '#3b8a57'];
+  const shelf = n => `<div class="shelf"><b>${['New releases', 'Staff picks', 'Family'][n]}</b>${Array.from({ length: 44 }, (_, i) => {
+    const c = TAPES[(i * 7 + n * 5 + (i * i) % 4) % TAPES.length];
+    return `<i style="background:${c};height:${88 + (i * 5 + n) % 3 * 5}%"></i>`; }).join('')}</div>`;
+  const sign = '<h1 class="sign"><span>Paws &amp; Rewind</span><small>Video rentals</small></h1>';
+
+  // A web address becomes a QR code; the demo passes plain text instead.
+  function invite(address) {
+    if (!/^http/.test(address)) return `<p class="join">Sign up on <strong>${esc(address)}</strong></p>`;
+    const qr = qrcode(0, 'M'); qr.addData(address); qr.make();
+    const code = address.split('#')[1];                // the web version also shows its store code
+    return `<div class="qr${code ? ' coded' : ''}">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}${code ? `<b>${esc(code)}</b>` : ''}</div>`;
+  }
+
+  // One button per set game.
+  const starts = (s, off = '') => s.games.map(g => `<button data-next data-game="${g}" ${off}>${s.games.length > 1 ? 'Game ' + g : 'Open the store'}</button>`).join('');
+
+  // The scoreboard starts with the old totals, then adds the new points and moves people into place.
+  function updateScores(el, s, sound) {
+    const lis = [...el.querySelectorAll('.side li')], title = el.querySelector('.side h3');
+    if (!s.players.some(p => p.gained)) return;
+    const old = p => p.score - p.gained, top = f => { const m = Math.max(...s.players.map(f)); return s.players.filter(p => f(p) === m); };
+    const now = top(p => p.score), before = top(old);
+    setTimeout(() => {
+      if (!title.isConnected) return;
+      sound?.play('count');
+      const t0 = performance.now();
+      (function count() {
+        const t = Math.min(1, (performance.now() - t0) / 700);
+        lis.forEach(li => { const p = s.players[li.dataset.i]; li.lastElementChild.textContent = Math.round((old(p) + p.gained * t) / 10) * 10; });
+        if (t < 1) return requestAnimationFrame(count);
+        if (!title.isConnected) return;
+        const from = lis.map(li => li.offsetTop);
+        [...lis].sort((a, b) => s.players[b.dataset.i].score - s.players[a.dataset.i].score).forEach(li => li.parentNode.append(li));
+        lis.forEach((li, i) => { const dy = from[i] - li.offsetTop; if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' }); });
+        const newLead = now.length === 1 && (before.length > 1 || before[0] !== now[0]);
+        title.textContent = now.length > 1 ? 'Tied for first!' : `${now[0].name} ${newLead ? 'takes the lead!' : 'stays on top'}`;
+        if (newLead) sound?.play('lead');
+      })();
+    }, 1500);
+  }
+
+  function mountTV(el, send, address, sound) {
+    if (sound) {
+      const b = document.createElement('button'), icon = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="${on ? 'M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12' : 'M16 9l6 6M22 9l-6 6'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+      const label = () => { const on = sound.live() && !sound.isMuted(); b.innerHTML = icon(on) + (sound.live() ? '' : '<span>Turn on sound</span>'); b.setAttribute('aria-label', !sound.live() ? 'Turn on sound' : on ? 'Mute' : 'Unmute'); };
+      b.className = 'sound'; b.type = 'button'; label(); sound.onchange(label);
+      b.addEventListener('click', () => { if (!sound.live()) { sound.unlock(); if (sound.isMuted()) sound.mute(false); } else sound.mute(); b.blur(); });
+      el.after(b);
+      // Any other click or key press on this screen also switches the sound on.
+      const wake = e => { if (!sound.live() && !b.contains(e.target)) sound.unlock(); };
+      addEventListener('pointerup', wake); addEventListener('keydown', wake);
+      addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !/INPUT/.test(e.target.tagName)) sound.mute(); });
+    }
+    const join = invite(address), scan = join.includes('class="qr');
+    let raf, was, due, worth;
+    el.classList.add('tv');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
+    const chips = s => s.players.map(p => `<li>${head(p.kind, p.color)}<b>${esc(p.name)}</b></li>`).join('');
+    // The bottom row while guessing: everyone's score, or how their guess went. Nothing changes size.
+    const crew = s => s.players.map(p => `<li class="${p.solved ? 'ok' : p.skipped ? 'skip' : p.missed ? 'no' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><em>${p.solved ? 'Got it!' : p.skipped ? 'Skipped' : p.missed ? 'Late fee' : p.away ? 'Away' : p.score}</em></div></li>`).join('');
+    const countdown = where => {
+      const clock = el.querySelector(where);
+      (function frame() {
+        const n = Math.max(0, Math.ceil((due - performance.now()) / 1000));
+        clock.textContent = (n / 60 | 0) + ':' + String(n % 60).padStart(2, '0');
+        raf = requestAnimationFrame(frame);
+      })();
+    };
+    // What everybody guessed, shown while they answer the bonus question.
+    const asking = s => {
+      el.querySelector('.said').innerHTML = s.players.map(p => `<li class="${p.done ? 'ok' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><p>${p.tries.map(t => t.right ? `<mark>Got it, zoom ${t.step}</mark>` : `<q>${esc(t.text)}</q>`).join(' ') || 'No guesses'}</p></div></li>`).join('');
+      due = performance.now() - s.elapsed + s.ms;
+      cancelAnimationFrame(raf); countdown('.left');
+    };
+    // Shows the current zoom step. Changing it on a picture already on screen glides to the new size.
+    const step = s => {
+      el.querySelector('.crew').innerHTML = crew(s);
+      el.querySelector('.worth strong').textContent = s.worth;
+      el.querySelector('.due span').textContent = s.stage + 1 < s.stages ? 'Zooms out in' : 'Due back in';
+      el.querySelector('img').style.transform = `scale(${s.zoom ** (1 - s.stage / (s.stages - 1))})`;
+      due = performance.now() - s.elapsed + s.ms;
+    };
+    return s => {
+      sound?.state(s);
+      const key = s.phase + s.round;
+      if (s.phase === 'reveal' && key === was) return;
+      if (s.phase === 'play' && key === was) return step(s);
+      if (s.phase === 'year' && key === was) return asking(s);
+      was = key; cancelAnimationFrame(raf);
+      if (s.phase === 'lobby') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="lobby">${sign}
+        <div class="counter${scan ? ' scan' : ''}">${join}<div class="desk">${scan ? '<h2>Scan to become a member</h2>' : ''}
+        <ul class="chips">${chips(s) || '<li class="none">Waiting for the first member</li>'}</ul>
+        <div class="go">${starts(s, s.players.length ? '' : 'disabled')}${s.practice ? `<button class="alt" data-next="practice" ${s.players.length ? '' : 'disabled'}>Practice</button>` : ''}</div></div></div></div>`;
+      if (s.phase === 'play') {
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="film"><img alt="Zoomed-in movie scene" src="${esc(s.image)}"></div>
+          <div class="info"><p class="rent">${s.practising ? 'Practice' : s.games.length > 1 ? `Game ${s.game}: rental` : 'Rental'} ${s.nth} of ${s.of}</p><p class="worth"><strong></strong> points</p><p class="due"><span></span> <strong></strong></p></div><ul class="crew"></ul>`;
+        el.querySelector('img').style.transformOrigin = `${s.x}% ${s.y}%`;
+        step(s);
+        if (s.upcoming) new Image().src = s.upcoming;
+        countdown('.due strong');
+      }
+      const box = label => `<div class="box"><p class="kind">Be kind, rewind</p><img alt="The full scene" src="${esc(s.image)}"><div class="label"><h2>${esc(s.title)}</h2><span>${esc(label)}</span></div></div>`;
+      if (s.phase === 'year') {
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="reveal asking${s.players.length > 5 ? ' full' : ''}">${box('Year?')}
+          <div class="side"><h3>Bonus: what year? <strong class="left"></strong></h3><ol class="said"></ol></div></div>`;
+        asking(s);
+      }
+      if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="reveal">${box(s.year)}
+        <div class="side"><h3>${s.players.some(p => p.gained) ? 'This round' : 'No points this time'}</h3><ol>${s.players.map((p, i) => [p, i]).sort((a, b) => (b[0].score - b[0].gained) - (a[0].score - a[0].gained)).map(([p, i]) => `<li data-i="${i}">${head(p.kind, p.color)}<b>${esc(p.name)}<small>${p.year ? p.year + (p.bonus === 300 ? ', exact!' : '') : 'no year'}</small></b><em>${p.gained ? '+' + p.gained : ''}</em><strong>${p.score - p.gained}</strong></li>`).join('')}</ol>
+        <button data-next>${s.nth < s.of ? 'Next rental' : 'See the scores'}</button></div></div>`;
+      if (s.phase === 'reveal') updateScores(el, s, sound);
+      if (s.phase === 'half') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p></div>
+        <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
+      if (s.phase === 'final') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.map(p => esc(p.name)).join(' & ')}</p></div>
+        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Thanks for renting!</p><button data-next>Back to the lobby</button></div></div>`; }
+    };
+  }
+
+  function mountPhone(el, send, suggest = () => []) {
+    let was;
+    const offer = i => { const box = el.querySelector('.picks'); if (box) box.innerHTML = suggest(i.value).map(t => `<button type="button">${esc(t)}</button>`).join(''); };
+    el.addEventListener('input', e => e.target.id === 'guess' && offer(e.target));
+    // Keeps the keyboard open when a suggestion is tapped.
+    el.addEventListener('pointerdown', e => e.target.closest('.picks') && e.preventDefault());
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.picks button');
+      if (b) { el.querySelector('#guess').value = b.textContent; el.querySelector('.picks').innerHTML = ''; }
+    });
+    el.classList.add('phone');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
+    el.addEventListener('submit', e => {
+      e.preventDefault();
+      const i = e.target.querySelector('input'), v = i.value.trim();
+      if (!v) return;
+      send(i.name === 'who' ? { type: 'join', name: v } : i.name === 'year' ? { type: 'year', text: v } : { type: 'guess', text: v });
+      if (i.name !== 'who') { i.value = ''; offer(i); }
+    });
+    el.addEventListener('click', e => e.target.closest('[data-skip]') && send({ type: 'skip' }));
+    return s => {
+      const p = s.players[s.you], host = s.you === 0;
+      const key = p ? s.phase + s.round + p.solved + p.done : 'join' + (s.players.length >= 8);
+      if (key !== was) {
+        was = key;
+        const card = p && `<div class="card" style="--c:${p.color}"><span>Member card</span>${head(p.kind, p.color)}<b>${esc(p.name)}</b></div>`;
+        const next = t => host ? `<button data-next>${t}</button>` : '<p>Watch the TV</p>';
+        el.innerHTML = !p ? (s.players.length >= 8 ? `${sign}<p>The store is full. Eight members is the limit.</p>`
+            : `${sign}<form autocomplete="off"><label for="who">Name on your card</label><input id="who" name="who" maxlength="12"><button>Sign me up</button></form>`)
+          : s.phase === 'lobby' ? `${card}<h2>${host ? 'Pick a game' : 'You’re a member'}</h2>${host ? `<div class="go">${starts(s)}</div>` : next('')}${host && s.practice ? '<button class="alt" data-next="practice">Practice round</button>' : ''}`
+          : s.phase === 'play' ? (p.solved ? `<h2 class="big">+${p.gained}</h2><p>Got it! Don’t say it out loud.</p>`
+            : `<form class="ask" autocomplete="off"><label for="guess">What’s the movie? <span class="now"></span></label><input id="guess" name="guess" maxlength="80" autocapitalize="off" autocorrect="off" placeholder="Start typing a title" enterkeyhint="send"><div class="pair"><button>Guess</button><button type="button" class="alt" data-skip>Skip</button></div><p class="msg" role="status"></p><div class="picks"></div></form>`)
+          : s.phase === 'year' ? (p.done ? `<h2>${esc(s.title)}</h2><p>Your answer is in. Watch the TV.</p>`
+            : `<form class="ask" autocomplete="off"><label for="year">${esc(s.title)}: what year?</label><input id="year" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="For example, 1985" title="A year with four digits" enterkeyhint="send"><div class="pair"><button>Lock it in</button><button type="button" class="alt" data-skip>Skip</button></div><p>Exact year: 300 points. Within 2 years: 200. Within 5: 100.</p></form>`)
+          : s.phase === 'reveal' ? `<h2>${esc(s.title)} (${s.year})</h2><h2 class="big">${p.gained ? '+' + p.gained : 'No points'}</h2><p>${p.bonus ? `Includes ${p.bonus} for the year. ` : ''}${p.score} total</p>${next(s.nth < s.of ? 'Next rental' : 'See the scores')}`
+          : s.phase === 'half' ? `${card}<h2>${p.score} points</h2><p>Game ${s.game} done</p>${next(`Start game ${s.after}`)}${host ? '<button class="alt" data-next="lobby">Stop here</button>' : ''}`
+          : `${card}<h2>${p.score} points</h2>${next('Back to the lobby')}`;
+        if ((s.phase === 'play' && !p?.solved) || (s.phase === 'year' && !p?.done)) el.querySelector('input')?.focus({ preventScroll: true });
+      }
+      const msg = el.querySelector('.msg');
+      if (msg) {
+        el.querySelectorAll('.pair button').forEach(b => { b.disabled = p.missed; });   // they can still type ahead
+        el.querySelector('.now').textContent = `${s.worth} points`;
+        msg.textContent = !p.missed ? '' : p.skipped ? 'Skipped. Hang on for the others.' : s.stage + 1 < s.stages ? 'Wrong movie! Late fee: guess again at the next zoom.' : 'Wrong movie! That was the last guess.';
+      }
+    };
+  }
+  root.PawsUI = { mountTV, mountPhone };
+})(this);

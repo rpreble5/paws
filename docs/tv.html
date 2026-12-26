@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind TV</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="tvwrap" style="height:100vh"><div id="tv"></div></div><script src="qrcode.js"></script><script src="sound.js"></script><script src="ui.js"></script><script>
+const send = m => fetch('/api', { method: 'POST', body: JSON.stringify({ id: 'tv', ...m }) });
+fetch('/address').then(r => r.text()).then(address => {
+  const draw = PawsUI.mountTV(document.getElementById('tv'), send, address, PawsSound.create());
+  new EventSource('/events?id=tv').onmessage = e => draw(JSON.parse(e.data));
+});
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); send({ type: 'next' }); } });
+</script></body></html>

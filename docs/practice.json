@@ -1,0 +1,5 @@
+[
+  {"title": "Jaws", "year": 1975, "image": "images/practice-1.jpg", "x": 70, "y": 41, "zoom": 11},
+  {"title": "Finding Nemo", "year": 2003, "image": "images/practice-2.jpg", "x": 45, "y": 80, "zoom": 11},
+  {"title": "Up", "year": 2009, "image": "images/practice-3.jpg", "x": 47, "y": 22, "zoom": 11}
+]

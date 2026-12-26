@@ -1,0 +1,55 @@
+# Paws & Rewind
+
+A party game with a 1990s video store look. Famous movie scenes, recreated by pets, zoom out in steps on the TV
+while everybody guesses the movie on their phone.
+
+## Play on the web
+
+1. Open the game's web page on the computer connected to the TV, and click "Turn on sound".
+2. Scan the QR code with each phone.
+
+The game runs in the TV's browser, so keep that page open. Phones connect straight to it.
+[PeerJS](https://peerjs.com)'s free public service introduces them, so both need internet access.
+To host your own copy on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, `/docs`.
+
+## Play from your own computer
+
+This works without any outside service. The phones must be on the same wifi.
+
+1. Install Node 18 or newer (nodejs.org).
+2. In this folder, run `node server.js`.
+3. Open the TV address it prints on the computer connected to the TV, and scan the QR code with each phone.
+
+If phones can't connect, allow Node through the computer's firewall, and avoid guest wifi.
+
+## How it plays
+
+Pick a game in the lobby, or "Practice" to try three simple drawings. Each game always has the same movies,
+in a shuffled order. Afterwards you can go on to the next game with the scores carried over, or stop there.
+
+Each picture zooms out in five steps, worth 1000, 800, 600, 400 and 200 points.
+Everyone who gets it in the same step earns the same. You get one guess per step, or you can skip.
+A step lasts up to 30 seconds and ends as soon as everybody has guessed or skipped.
+
+Then the TV shows what everybody guessed, and there's a bonus for the year:
+300 points for the exact year, 200 within 2 years, 100 within 5.
+
+Press M on the TV computer to mute.
+
+## Use your own pictures
+
+Put 4:3 pictures in `docs/images`, then edit `docs/movies.json`:
+
+- `game`: which game it belongs to. 0 saves it as an extra
+- `title`, `year`, and `also` (other answers to accept)
+- `image`: for example `images/titanic.jpg`
+- `x`, `y`: where the zoom starts, in percent from the left and top
+- `zoom`: how close it starts (14 is very close, 6 is easier)
+
+Phones suggest titles from `docs/titles.json`. Movies in your game are added automatically.
+
+## Credits
+
+Title list based on the movies data in vega-datasets, plus additions. QR codes by qrcode-generator (MIT).
+Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`).
+The pictures are AI-made parodies for private fun. The movies belong to their owners.

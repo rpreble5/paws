@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="style.css">
+<script>if (matchMedia('(max-width: 600px) and (pointer: coarse)').matches) location.replace('play.html');</script></head>
+<body><div class="tvwrap" style="height:100vh"><div id="tv"></div></div><p class="net" role="status">Opening the store…</p>
+<script src="qrcode.js"></script><script src="peerjs.min.js"></script><script src="game.js"></script><script src="sound.js"></script><script src="ui.js"></script><script src="net.js"></script><script>
+const say = t => { document.querySelector('.net').textContent = t; };
+Promise.all(['movies.json', 'practice.json', 'titles.json'].map(f => fetch(f).then(r => r.json()))).then(([movies, practice, list]) => {
+  let draw, net;
+  const game = new PawsGame.Game(movies, { practice, titles: PawsGame.allTitles(list, [...movies, ...practice]), onchange: () => { draw?.(game.view('tv')); net?.push(); } });
+  net = PawsNet.host(game, code => {
+    if (draw) return;
+    window.PAWS_JOIN = new URL('play.html#' + code, location.href).href;
+    draw = PawsUI.mountTV(document.getElementById('tv'), m => m.type === 'next' && game.next(m), window.PAWS_JOIN, PawsSound.create());
+    draw(game.view('tv'));
+  }, say);
+  addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); game.next(); } });
+  // The game lives in this page, so closing it by accident would end it.
+  addEventListener('beforeunload', e => { if (game.phase !== 'lobby') e.preventDefault(); });
+}).catch(() => say('The game didn’t load. Refresh the page.'));
+</script></body></html>
