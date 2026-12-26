@@ -66,7 +66,7 @@
     el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
     const chips = s => s.players.map(p => `<li>${head(p.kind, p.color)}<b>${esc(p.name)}</b></li>`).join('');
     // The bottom row while guessing: everyone's score, or how their guess went. Nothing changes size.
-    const crew = s => s.players.map(p => `<li class="${p.solved ? 'ok' : p.skipped ? 'skip' : p.missed ? 'no' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><em>${p.solved ? 'Got it!' : p.skipped ? 'Skipped' : p.missed ? 'Late fee' : p.away ? 'Away' : p.score}</em></div></li>`).join('');
+    const crew = s => s.players.map(p => `<li class="${p.solved ? 'ok' : p.skipped ? 'skip' : p.missed ? 'no' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><em>${p.solved ? 'Got it!' : p.skipped ? 'Skipped' : p.missed ? 'Wrong' : p.away ? 'Away' : p.score}</em></div></li>`).join('');
     const countdown = where => {
       const clock = el.querySelector(where);
       (function frame() {
@@ -170,7 +170,7 @@
       if (msg) {
         el.querySelectorAll('.pair button').forEach(b => { b.disabled = p.missed; });   // they can still type ahead
         el.querySelector('.now').textContent = `${s.worth} points`;
-        msg.textContent = !p.missed ? '' : p.skipped ? 'Skipped. Hang on for the others.' : s.stage + 1 < s.stages ? 'Wrong movie! Late fee: guess again at the next zoom.' : 'Wrong movie! That was the last guess.';
+        msg.textContent = !p.missed ? '' : p.skipped ? 'Skipped' : 'Wrong!';
       }
     };
   }
