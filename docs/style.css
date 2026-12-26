@@ -91,3 +91,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .reveal.asking{grid-template-columns:25em 1fr}.asking .side{align-content:start}.asking h3{min-height:0}.asking .said p{-webkit-line-clamp:4}
 .asking.full .said p{-webkit-line-clamp:2;font-size:.76em}.asking.full .said li{padding-block:.18em}
 .reveal .label h2{font-size:1.3em}.asking.full .said b{font-size:.88em}.asking.full .side{gap:.3em;padding-block:.6em}
+.desk .go{gap:.4em!important}.desk .go button{font-size:.86em!important;padding-inline:.6em!important}
