@@ -94,3 +94,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .desk .go{gap:.4em!important}.desk .go button{font-size:.86em!important;padding-inline:.6em!important}
 .desk .go{align-items:center}.desk .go b{font:400 1.05em 'Bowlby One',Impact,sans-serif;margin-right:.2em}.desk .go button[aria-label]{font-size:1.05em!important;padding-inline:.85em!important}
 .phone form .msg{font:400 44px/1.1 'Bowlby One',Impact,sans-serif;text-align:center;padding:6px 0}
+/* Holiday touches: nothing shows while people are guessing. */
+.sign{position:relative}.hat{position:absolute;width:1.3em;left:-.55em;top:-.72em;transform:rotate(-22deg);filter:drop-shadow(0 .04em .05em #0008)}
+.lights{position:absolute;inset:0 0 auto;background:linear-gradient(#062c2de0,#062c2d00);padding-bottom:.6em;display:flex;justify-content:space-around;border-top:.12em solid #12302c}
+.lights i{width:.8em;height:1.15em;margin-top:.05em;border-radius:45% 45% 50% 50%;background:var(--b);box-shadow:0 0 1em .15em var(--b),inset .12em .15em .1em #fff8;animation:glow 3.2s ease-in-out infinite}.lights i:nth-child(even){margin-top:.45em}
+.snow{position:absolute;inset:0;overflow:hidden}.snow i{position:absolute;top:-1em;width:.55em;height:.55em;border-radius:50%;background:#fff;opacity:.85;animation:snow 12s linear infinite}
+@keyframes glow{50%{opacity:.45}}@keyframes snow{to{transform:translate(2.5em,60em)}}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}.snow{display:none}}

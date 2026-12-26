@@ -10,7 +10,13 @@
   const shelf = n => `<div class="shelf"><b>${['New releases', 'Staff picks', 'Family'][n]}</b>${Array.from({ length: 44 }, (_, i) => {
     const c = TAPES[(i * 7 + n * 5 + (i * i) % 4) % TAPES.length];
     return `<i style="background:${c};height:${88 + (i * 5 + n) % 3 * 5}%"></i>`; }).join('')}</div>`;
-  const sign = '<h1 class="sign"><span>Paws &amp; Rewind</span><small>Video rentals</small></h1>';
+  // Holiday touches. Set to false when the season is over.
+  const HOLIDAY = true;
+  const hat = HOLIDAY ? '<svg class="hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 60C18 22 48 2 84 16c8 4 10 14 6 22-8-6-14-4-16 0l8 22z" fill="#d93a2b" stroke="#7d1a12" stroke-width="3"/><rect x="6" y="54" width="82" height="20" rx="10" fill="#fff"/><circle cx="89" cy="42" r="10" fill="#fff"/></svg>' : '';
+  const BULBS = ['#d93a2b', '#f7bd33', '#3b8a57', '#2c6fd0'];
+  const lights = HOLIDAY ? `<div class="lights" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--b:${BULBS[i % 4]};animation-delay:${-(i % 4) * .8}s"></i>`).join('')}</div>` : '';
+  const snow = HOLIDAY ? `<div class="snow" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;font-size:${.7 + (i * 7) % 5 * .2}em;animation-duration:${9 + (i * 5) % 8}s;animation-delay:${-(i * 1.7) % 16}s"></i>`).join('')}</div>` : '';
+  const sign = '<h1 class="sign"><span>Paws &amp; Rewind</span><small>Video rentals</small>' + hat + '</h1>';
 
   // A web address becomes a QR code; the demo passes plain text instead.
   function invite(address) {
@@ -96,7 +102,7 @@
       if (s.phase === 'play' && key === was) return step(s);
       if (s.phase === 'year' && key === was) return asking(s);
       was = key; cancelAnimationFrame(raf);
-      if (s.phase === 'lobby') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="lobby">${sign}
+      if (s.phase === 'lobby') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="lobby">${sign}
         <div class="counter${scan ? ' scan' : ''}">${join}<div class="desk">${scan ? '<h2>Scan to become a member</h2>' : ''}
         <ul class="chips">${chips(s) || '<li class="none">Waiting for the first member</li>'}</ul>
         <div class="go">${s.games.length > 5 ? '<b>Game</b>' + starts(s, s.players.length ? '' : 'disabled').replace(/>Game (\d+)</g, ' aria-label="Game $1">$1<') : starts(s, s.players.length ? '' : 'disabled')}${s.practice ? `<button class="alt" data-next="practice" ${s.players.length ? '' : 'disabled'}>Practice</button>` : ''}</div></div></div></div>`;
@@ -110,20 +116,20 @@
       }
       const box = label => `<div class="box"><p class="kind">Be kind, rewind</p><img alt="The full scene" src="${esc(s.image)}"><div class="label"><h2>${esc(s.title)}</h2><span>${esc(label)}</span></div></div>`;
       if (s.phase === 'year') {
-        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="reveal asking${s.players.length > 5 ? ' full' : ''}">${box('Year?')}
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal asking${s.players.length > 5 ? ' full' : ''}">${box('Year?')}
           <div class="side"><h3>Bonus: what year? <strong class="left"></strong></h3><ol class="said"></ol></div></div>`;
         asking(s);
       }
-      if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="reveal">${box(s.year)}
+      if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal">${box(s.year)}
         <div class="side"><h3>${s.players.some(p => p.gained) ? 'This round' : 'No points this time'}</h3><ol>${s.players.map((p, i) => [p, i]).sort((a, b) => (b[0].score - b[0].gained) - (a[0].score - a[0].gained)).map(([p, i]) => `<li data-i="${i}">${head(p.kind, p.color)}<b>${esc(p.name)}<small>${p.year ? p.year + (p.bonus === 300 ? ', exact!' : '') : 'no year'}</small></b><em>${p.gained ? '+' + p.gained : ''}</em><strong>${p.score - p.gained}</strong></li>`).join('')}</ol>
         <button data-next>${s.nth < s.of ? 'Next rental' : 'See the scores'}</button></div></div>`;
       if (s.phase === 'reveal') updateScores(el, s, sound);
       if (s.phase === 'half') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
-        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p></div>
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p></div>
         <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
       if (s.phase === 'final') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
-        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.map(p => esc(p.name)).join(' & ')}</p></div>
-        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Thanks for renting!</p><button data-next>Back to the lobby</button></div></div>`; }
+        el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.map(p => esc(p.name)).join(' & ')}</p></div>
+        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Happy holidays!</p><button data-next>Back to the lobby</button></div></div>`; }
     };
   }
 

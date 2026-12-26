@@ -1,5 +1,8 @@
-// Original music and sound effects, made with the browser's own synthesizer. Plays on the TV only.
+// Background songs, and sound effects made with the browser's own synthesizer. Plays on the TV only.
+// If the songs can't load, simple synthesizer music plays instead. An empty list always uses that.
 (function (root) {
+  const SONGS = ['music/jingle-1.mp3', 'music/jingle-2.mp3', 'music/jingle-3.mp3'];
+  const LOUD = .3, QUIET = .17;                                  // song volume, and while people guess
   const hz = n => 440 * 2 ** ((n - 69) / 12);                     // MIDI note number to pitch
 
   function synth(ctx) {
@@ -67,19 +70,33 @@
       lead: t => { tone(t, 1568, .5, .16); tone(t + .08, 2093, .7, .16); noise(t, .05, .3, { f: 3500, q: 3 }); },            // cash register
       final: t => { notes([[60, 64], [60, 64], [60, 64], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]], .17, .42, .11)(t); noise(t + .85, 1.4, .14, { type: 'highpass', f: 4500 }); }
     };
-    return { master, store, guess, play: (name, t = ctx.currentTime + .02) => FX[name](t), names: Object.keys(FX) };
+    return { master, music, store, guess, play: (name, t = ctx.currentTime + .02) => FX[name](t), names: Object.keys(FX) };
   }
 
   function create() {
-    let ctx, s, was, mode = 'store', stage = 0, n = 0, at = 0, ticks = [], muted = false;
+    let ctx, s, was, mode = 'store', stage = 0, n = 0, at = 0, ticks = [], muted = false, song, level, track = Math.random() * SONGS.length | 0, fails = 0;
     const listeners = [];
     try { muted = localStorage.pawsMuted === '1'; } catch {}
     const live = () => !!ctx && ctx.state === 'running';
     const tell = () => listeners.forEach(f => f());
     const play = name => live() && s.play(name);
-    const setMode = m => { if (m !== mode) { mode = m; n = 0; at = 0; } };
+    const setMode = m => {
+      if (m === mode) return;
+      mode = m; n = 0; at = 0;
+      if (level) level.gain.setTargetAtTime(m === 'guess' ? QUIET : LOUD, ctx.currentTime, .5);
+    };
+    const songs = () => SONGS.length > 0 && fails < SONGS.length;
+    function nextSong() { song.src = SONGS[track++ % SONGS.length]; song.play().catch(() => {}); }
+    function startSongs() {
+      song = new Audio(); level = ctx.createGain(); level.gain.value = mode === 'guess' ? QUIET : LOUD;
+      ctx.createMediaElementSource(song).connect(level); level.connect(s.master);
+      song.addEventListener('playing', () => { fails = 0; });
+      song.addEventListener('ended', nextSong);
+      song.addEventListener('error', () => { fails++; if (songs()) nextSong(); });
+      nextSong();
+    }
     function pump() {                                             // keeps the next moment of music queued
-      if (!live()) return;
+      if (!live() || songs()) return;
       const beat = 60 / (mode === 'store' ? 92 : 112);
       if (at < ctx.currentTime) at = ctx.currentTime + .06;
       while (at < ctx.currentTime + .35) { s[mode](n++, at, beat, stage); at += beat / 4; }
@@ -92,7 +109,8 @@
           if (!AC) return;
           ctx = new AC(); s = synth(ctx); s.master.gain.value = muted ? 0 : 1;
           ctx.onstatechange = tell; setInterval(pump, 100);
-        }
+          if (songs()) startSongs();
+        } else if (song?.paused) song.play().catch(() => {});
         ctx.resume().then(tell, () => {});
       },
       mute(on = !muted) {

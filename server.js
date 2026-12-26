@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { Game, allTitles } = require('./docs/game.js');
 const PORT = process.env.PORT || 3000, DIR = path.join(__dirname, 'docs');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 const movies = JSON.parse(fs.readFileSync(path.join(DIR, 'movies.json'), 'utf8'));
 const practice = JSON.parse(fs.readFileSync(path.join(DIR, 'practice.json'), 'utf8'));
 const titles = allTitles(JSON.parse(fs.readFileSync(path.join(DIR, 'titles.json'), 'utf8')), [...movies, ...practice]);

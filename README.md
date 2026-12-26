@@ -35,6 +35,8 @@ Then the TV shows what everybody guessed, and there's a bonus for the year:
 300 points for the exact year, 200 within 2 years, 100 within 5.
 
 Press M on the TV computer to mute.
+The songs are in `docs/music`, listed at the top of `docs/sound.js`.
+To turn off the holiday decorations, set `HOLIDAY` to `false` in `docs/ui.js`.
 
 ## Use your own pictures
 
