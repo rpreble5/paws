@@ -29,7 +29,7 @@
       }
       if (!p.id) return;
       if (m.type === 'ping') send(c, { pong: 1 });
-      if (m.type === 'join') game.join(p.id, m.name);
+      if (m.type === 'join') game.join(p.id, m.name, m.icon);
       if (m.type === 'guess') game.guess(p.id, m.text);
       if (m.type === 'skip') game.skip(p.id);
       if (m.type === 'year') game.guessYear(p.id, m.text);

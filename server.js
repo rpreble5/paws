@@ -29,7 +29,7 @@ http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const m = JSON.parse(body);
-        if (m.type === 'join' && m.id && m.id !== 'tv') game.join(String(m.id), m.name);
+        if (m.type === 'join' && m.id && m.id !== 'tv') game.join(String(m.id), m.name, m.icon);
         if (m.type === 'guess') game.guess(m.id, m.text);
         if (m.type === 'skip') game.skip(m.id);
         if (m.type === 'year') game.guessYear(m.id, m.text);

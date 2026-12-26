@@ -43,7 +43,8 @@
     const az = l => l.sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'en', { numeric: true }));
     return [...az(exact), ...az(starts), ...az(inside)].slice(0, max);
   }
-  const COLORS = ['#f4b62c', '#ef6a4c', '#7fd0c4', '#f3a6c0', '#9cc95a', '#8fb4f0', '#f7ead0', '#c9a3e6'];
+  // Player icons (drawn in ui.js), each with its own colour. Every player gets a different one.
+  const ICONS = { popcorn: '#8fb4f0', tape: '#f4b62c', glasses: '#c9a3e6', ticket: '#7fd0c4', reel: '#f3a6c0', clapper: '#9cc95a', soda: '#f7ead0', candy: '#ef6a4c' };
 
   // What a right answer earns at each zoom step. How fast you type within a step doesn't matter.
   const POINTS = [1000, 800, 600, 400, 200];
@@ -53,11 +54,11 @@
       Object.assign(this, { movies, practice, practising: false, ms: seconds * 1000, onchange, known: new Set(titles.map(norm)) });
       this.players = []; this.phase = 'lobby'; this.round = -1; this.deck = [];
     }
-    join(id, name) {
+    join(id, name, icon) {
       name = String(name || '').trim().slice(0, 12);
       if (!name || this.players.some(p => p.id === id) || this.players.length >= 8) return false;
-      const n = this.players.length;
-      this.players.push({ id, name, color: COLORS[n], kind: n % 2 ? 'cat' : 'dog', score: 0, gained: 0, solved: false, missed: false, skipped: false, away: false, tries: [], year: 0, bonus: 0, done: false, early: 0, years: 0, wrongs: 0 });
+      const free = Object.keys(ICONS).filter(k => !this.players.some(p => p.kind === k)), kind = free.includes(icon) ? icon : free[0];
+      this.players.push({ id, name, color: ICONS[kind], kind, score: 0, gained: 0, solved: false, missed: false, skipped: false, away: false, tries: [], year: 0, bonus: 0, done: false, early: 0, years: 0, wrongs: 0 });
       this.onchange(); return true;
     }
     // Set games: each movie belongs to the game in its "game" number. Movies with 0 are saved extras.
@@ -223,6 +224,6 @@
       return s;
     }
   }
-  const api = { Game, matches, allTitles, suggest };
+  const api = { Game, ICONS, matches, allTitles, suggest };
   if (typeof module !== 'undefined') module.exports = api; else root.PawsGame = api;
 })(this);

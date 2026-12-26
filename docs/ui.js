@@ -1,10 +1,19 @@
 // Draws the TV screen and the phone screen. Both take the state from game.js.
 (function (root) {
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const head = (kind, c) => `<svg class="pet" viewBox="0 0 100 100" aria-hidden="true">${kind === 'cat'
-    ? `<path d="M18 50 17 10 41 25h18L83 10l-1 40c4 26-12 40-32 40S14 76 18 50z" fill="${c}"/><path d="m24 21 2 16 10-9zM76 21l-2 16-10-9z" fill="#e88f8f"/><path d="M6 58l22 4M6 72l22-3M94 58l-22 4M94 72l-22-3" stroke="#1c1a22" stroke-width="2"/>`
-    : `<ellipse cx="50" cy="50" rx="33" ry="38" fill="${c}"/><path d="M24 17C4 17 2 52 10 68c12 4 18-14 20-32zM76 17c20 0 22 35 14 51-12 4-18-14-20-32z" fill="#6b3f2a"/><ellipse cx="50" cy="68" rx="20" ry="16" fill="#fff6e6"/><path d="M44 76h12v9a6 6 0 0 1-12 0z" fill="#ef6f7c"/>`}
-    <circle cx="37" cy="47" r="5" fill="#1c1a22"/><circle cx="63" cy="47" r="5" fill="#1c1a22"/><path d="M43 60h14l-7 8z" fill="#1c1a22"/><path d="M50 67v5m0 0q-6 7-12 1m12-1q6 7 12 1" fill="none" stroke="#1c1a22" stroke-width="2.5"/></svg>`;
+  // Player icons on a coloured badge. The names match ICONS in game.js.
+  const K = 'stroke="#1c1a22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+  const ART = {
+    popcorn: `<g fill="#fff3c4" ${K}><circle cx="36" cy="36" r="10"/><circle cx="64" cy="36" r="10"/><circle cx="50" cy="28" r="12"/></g><path d="M26 42h48l-7 40H33z" fill="#fff" ${K}/><path d="M36 44l4 36h7l-2-36zM55 44l-2 36h7l4-36z" fill="#d93a2b"/>`,
+    tape: `<rect x="16" y="28" width="68" height="46" rx="5" fill="#2b2833" ${K}/><rect x="25" y="34" width="50" height="12" rx="2" fill="#fff8e8"/><rect x="28" y="51" width="44" height="16" rx="8" fill="#8d8798"/><circle cx="37" cy="59" r="6" fill="#fff"/><circle cx="63" cy="59" r="6" fill="#fff"/>`,
+    glasses: `<path d="M12 38h76v14c0 12-6 16-16 16-9 0-14-5-17-13h-10c-3 8-8 13-17 13-10 0-16-4-16-16z" fill="#fff" ${K}/><path d="M20 45h22c0 10-4 16-12 16-7 0-10-4-10-11z" fill="#e23b32"/><path d="M58 45h22v5c0 7-3 11-10 11-8 0-12-6-12-16z" fill="#2bb3d6"/>`,
+    ticket: `<g transform="rotate(-14 50 50)"><path d="M12 34h76v11a6 6 0 0 0 0 12v11H12V57a6 6 0 0 0 0-12z" fill="#f7bd33" ${K}/><path d="M66 37v28" stroke="#1c1a22" stroke-width="3" stroke-dasharray="4 5"/><path d="M40 40l3.400 7 7.600 1-5.600 5.300 1.400 7.600-6.800-3.700-6.800 3.700 1.400-7.600-5.600-5.300 7.600-1z" fill="#d93a2b"/></g>`,
+    reel: `<circle cx="50" cy="50" r="33" fill="#d5d9e0" ${K}/><g fill="#4a4656"><circle cx="50" cy="31" r="7.500"/><circle cx="68" cy="44" r="7.500"/><circle cx="61" cy="65" r="7.500"/><circle cx="39" cy="65" r="7.500"/><circle cx="32" cy="44" r="7.500"/></g><circle cx="50" cy="50" r="5" fill="#1c1a22"/>`,
+    clapper: `<rect x="18" y="44" width="64" height="36" rx="3" fill="#2b2833" ${K}/><g transform="rotate(-12 18 42)"><rect x="18" y="28" width="64" height="14" rx="2" fill="#fff" ${K}/><path d="M28 29l-7 12h10l7-12zM48 29l-7 12h10l7-12zM68 29l-7 12h10l7-12z" fill="#1c1a22"/></g><path d="M26 56h48M26 67h30" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    soda: `<path d="M54 30l6-18 12-3" fill="none" stroke="#1c1a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 30l6-18 12-3" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 38h42l-6 46H35z" fill="#d93a2b" ${K}/><rect x="24" y="29" width="52" height="10" rx="4" fill="#fff" ${K}/><path d="M31.500 54h37l-1.800 14H33.300z" fill="#fff"/>`,
+    candy: `<g fill="#7fd0c4" ${K}><circle cx="38" cy="26" r="8"/><circle cx="60" cy="24" r="8" fill="#f3a6c0"/><circle cx="49" cy="20" r="8" fill="#9cc95a"/></g><rect x="25" y="30" width="50" height="54" rx="4" fill="#7a3fa0" ${K}/><path d="M27 47h46v18H27z" fill="#f7bd33"/><circle cx="38" cy="56" r="5" fill="#d93a2b"/><circle cx="50" cy="56" r="5" fill="#fff"/><circle cx="62" cy="56" r="5" fill="#3b8a57"/>`
+  };
+  const head = (kind, c) => `<svg class="pet" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}" stroke="#1c1a22" stroke-width="3"/><g transform="translate(3 3) scale(.94)">${ART[kind] || ART.popcorn}</g></svg>`;
   const ranked = s => [...s.players].sort((a, b) => b.score - a.score);
   const TAPES = ['#c8372d', '#f4b62c', '#1d1b24', '#f7ead0', '#2c4f9e', '#1d1b24', '#e77f34', '#7a2f56', '#f7ead0', '#1d1b24', '#3b8a57'];
   const shelf = n => `<div class="shelf"><b>${['New releases', 'Staff picks', 'Family'][n]}</b>${Array.from({ length: 44 }, (_, i) => {
@@ -161,7 +170,18 @@
   }
 
   function mountPhone(el, send, suggest = () => []) {
-    let was;
+    let was, icon;
+    const icons = root.PawsGame.ICONS, names = { popcorn: 'Popcorn', tape: 'Video tape', glasses: '3D glasses', ticket: 'Movie ticket', reel: 'Film reel', clapper: 'Clapperboard', soda: 'Soda', candy: 'Candy' };
+    // Marks the chosen icon, and greys out the ones other players already have.
+    const pick = s => {
+      const taken = s.players.map(p => p.kind);
+      if (!icon || taken.includes(icon)) icon = Object.keys(icons).find(k => !taken.includes(k));
+      el.querySelectorAll('[data-icon]').forEach(b => { b.disabled = taken.includes(b.dataset.icon); b.setAttribute('aria-pressed', b.dataset.icon === icon); });
+    };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-icon]');
+      if (b) { icon = b.dataset.icon; el.querySelectorAll('[data-icon]').forEach(o => o.setAttribute('aria-pressed', o === b)); }
+    });
     const offer = i => { const box = el.querySelector('.picks'); if (box) box.innerHTML = suggest(i.value).map(t => `<button type="button">${esc(t)}</button>`).join(''); };
     el.addEventListener('input', e => e.target.id === 'guess' && offer(e.target));
     // Keeps the keyboard open when a suggestion is tapped.
@@ -176,7 +196,7 @@
       e.preventDefault();
       const i = e.target.querySelector('input'), v = i.value.trim();
       if (!v) return;
-      send(i.name === 'who' ? { type: 'join', name: v } : i.name === 'year' ? { type: 'year', text: v } : { type: 'guess', text: v });
+      send(i.name === 'who' ? { type: 'join', name: v, icon } : i.name === 'year' ? { type: 'year', text: v } : { type: 'guess', text: v });
       if (i.name !== 'who') { i.value = ''; offer(i); }
     });
     el.addEventListener('click', e => e.target.closest('[data-skip]') && send({ type: 'skip' }));
@@ -188,7 +208,7 @@
         const card = p && `<div class="card" style="--c:${p.color}"><span>Member card</span>${head(p.kind, p.color)}<b>${esc(p.name)}</b></div>`;
         const next = t => host ? `<button data-next>${t}</button>` : '<p>Watch the TV</p>';
         el.innerHTML = !p ? (s.players.length >= 8 ? `${sign}<p>The store is full. Eight members is the limit.</p>`
-            : `${sign}<form autocomplete="off"><label for="who">Name on your card</label><input id="who" name="who" maxlength="12"><button>Sign me up</button></form>`)
+            : `${sign}<form autocomplete="off"><label for="who">Name on your card</label><input id="who" name="who" maxlength="12"><p class="pick">Pick your icon</p><div class="icons">${Object.keys(icons).map(k => `<button type="button" data-icon="${k}" aria-label="${names[k]}">${head(k, icons[k])}</button>`).join('')}</div><button>Sign me up</button></form>`)
           : s.phase === 'lobby' ? `${card}<h2>${host ? 'Pick a game' : 'You’re a member'}</h2>${host ? `<div class="go">${starts(s)}</div>` : next('')}${host && s.practice ? '<button class="alt" data-next="practice">Practice round</button>' : ''}`
           : s.phase === 'play' ? (p.solved ? `<h2 class="big">+${p.gained}</h2><p>Got it! Don’t say it out loud.</p>`
             : `<form class="ask" autocomplete="off"><label for="guess">What’s the movie? <span class="now"></span></label><input id="guess" name="guess" maxlength="80" autocapitalize="off" autocorrect="off" placeholder="Start typing a title" enterkeyhint="send"><div class="pair"><button>Guess</button><button type="button" class="alt" data-skip>Skip</button></div><p class="msg" role="status"></p><div class="picks"></div></form>`)
@@ -199,6 +219,7 @@
           : `${card}<h2>${p.score} points</h2>${next('Back to the lobby')}`;
         if ((s.phase === 'play' && !p?.solved) || (s.phase === 'year' && !p?.done)) el.querySelector('input')?.focus({ preventScroll: true });
       }
+      if (!p) pick(s);
       const msg = el.querySelector('.msg');
       if (msg) {
         el.querySelectorAll('.pair button').forEach(b => { b.disabled = p.missed; });   // they can still type ahead
