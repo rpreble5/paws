@@ -55,8 +55,10 @@ Phones suggest titles from `docs/titles.json`. Movies in your game are added aut
 
 ## Choosing the zooms
 
-Open `docs/zoom.html` on the web page, adjust the frames and choose "Copy changes".
-Save the copied text to a file and run `node zooms.js that-file.txt` to put them in the game.
+Open `docs/zoom.html` on the web page, adjust the frames and choose "Save".
+The first time, it asks for a GitHub key: a fine-grained token for this one repository, with Contents set to read and write.
+The key stays in that browser. To save without one, choose "Copy changes instead", put the text in a file
+and run `node zooms.js that-file.txt`.
 
 ## After changing anything
 

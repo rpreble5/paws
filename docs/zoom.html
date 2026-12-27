@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=19e5ac4a"><script>window.PAWS_VERSION = '19e5ac4a';</script><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=f1e28a2a"><script>window.PAWS_VERSION = 'f1e28a2a';</script><style>
 html,body{height:100%;overflow:hidden;background:var(--deep)}body{margin:0;color:var(--paper);font:16px/1.3 Archivo,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{height:100dvh;max-width:920px;margin:auto;box-sizing:border-box;padding:8px 12px;display:grid;grid-template-rows:auto auto auto auto minmax(90px,1fr) auto;gap:8px}
 button{touch-action:manipulation}
@@ -13,7 +13,10 @@ button{touch-action:manipulation}
 .mapbox{min-height:0;display:grid;place-items:center;container-type:size}
 #map{position:relative;width:min(100cqw,133.33cqh);aspect-ratio:4/3;overflow:hidden;border-radius:4px;touch-action:none;cursor:pointer}#map>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .f{position:absolute;box-sizing:border-box;border:2px solid var(--c);box-shadow:0 0 0 1px #0009;pointer-events:none;opacity:.8}.f.on{border-width:3px;opacity:1;box-shadow:0 0 0 1px #000,0 0 0 3000px #0008;z-index:1}
-.save{display:flex;gap:12px;align-items:center;justify-content:space-between}.save button{font-size:15px;min-height:46px;padding:0 16px;flex:none}
+.save{display:flex;gap:12px;align-items:center;justify-content:space-between}.save span{flex:1}.save button{font-size:15px;min-height:46px;padding:0 16px;flex:none}.save [hidden]{display:none}
+dialog{box-sizing:border-box;width:min(94vw,520px);max-height:92dvh;overflow:auto;border:0;border-radius:12px;padding:18px;background:var(--paper);color:var(--ink);user-select:text;-webkit-user-select:text}dialog::backdrop{background:#000a}
+dialog h2{font:400 22px/1.15 'Bowlby One',Impact,sans-serif}dialog ol{margin:12px 0;padding-left:22px;display:grid;gap:7px;list-style:decimal}dialog a{color:#0b5a58;font-weight:700}dialog label{display:block;font-weight:900;margin-bottom:6px}
+dialog input{box-sizing:border-box;width:100%;font:16px Archivo,Arial,sans-serif;padding:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}dialog .row button{font-size:15px;min-height:46px;padding:0 16px}dialog .bad{color:#b3271a;font-weight:700;margin-top:10px}dialog [hidden]{display:none}
 #text{position:fixed;inset:auto 12px 70px;height:120px;z-index:4;user-select:text;-webkit-user-select:text}#text[hidden]{display:none}
 .play{position:fixed;inset:0;background:#000;z-index:5;display:grid;place-items:center;cursor:pointer}.play[hidden]{display:none}.play .view{width:min(100vw,217vh)}.play .view img{transition:transform 1.4s cubic-bezier(.5,0,.2,1)}.play p{position:absolute;top:16px;left:0;right:0;text-align:center;font-weight:700}
 @media(max-height:560px) and (min-width:640px){main{max-width:none;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr) auto}.top{grid-column:1}#shots{grid-column:2;grid-row:1}.bigbox{grid-column:1;grid-row:2}#big{width:min(100%,110dvh)}.mapbox{grid-column:2;grid-row:2}.tools{grid-column:1;grid-row:3}.save{grid-column:2;grid-row:3}}
@@ -23,26 +26,43 @@ button{touch-action:manipulation}
 <div class="bigbox"><div class="view" id="big"><img alt=""></div></div>
 <div class="tools"><label for="size">Zoom</label><input id="size" type="range" min="0" max="100" step="0.5"><button class="alt" id="reset">Undo</button><button id="play">Play</button></div>
 <div class="mapbox"><div id="map"></div></div>
-<div class="save"><span id="count" role="status"></span><button id="copy">Copy changes</button></div></main>
+<div class="save"><span id="count" role="status"></span><button class="alt" id="keys" hidden>Key</button><button id="save">Save</button></div></main>
+<dialog id="ask"><h2>Connect this editor</h2><p>You only do this once on each device. The key works for <b class="proj"></b> alone.</p>
+<ol><li><a id="make" target="_blank" rel="noopener">Open GitHub's new key page</a> and sign in.</li><li>Give the key a name and choose when it expires.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b class="proj"></b>.</li><li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>.</li><li>Generate the key, copy it and paste it here.</li></ol>
+<form id="connect"><label for="key">Your key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="bad" role="alert"></p>
+<div class="row"><button>Connect and save</button><button type="button" class="alt" id="copy">Copy changes instead</button><button type="button" class="alt" id="forget">Remove key</button><button type="button" class="alt" id="close">Close</button></div></form></dialog>
 <textarea id="text" readonly hidden aria-label="Your changes"></textarea>
 <div class="play" id="show" hidden><div class="view"><img alt=""></div><p></p></div>
-<script src="game.js?v=19e5ac4a"></script><script src="ui.js?v=19e5ac4a"></script><script>
+<script src="game.js?v=f1e28a2a"></script><script src="ui.js?v=f1e28a2a"></script><script>
 const $ = id => document.getElementById(id), COLORS = ['#f7bd33', '#ff8f70', '#7fe0d0', '#f3a6c0', '#fff8e8'];
 const { fit, SHAPE, frames } = PawsGame, place = PawsUI.place, WHOLE = [.5, .5, 1], MIN = .04, MAX = 1 / SHAPE;
 const key = m => m.image.replace(/^images\/|\.\w+$/g, ''), round = f => f.map(r => r.map(n => Math.round(n * 1e4) / 1e4));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), original = m => round(frames(m).slice(0, 4));
-let movies = [], drafts = {}, at = 0, step = 0, now = [], timer;
-try { drafts = JSON.parse(localStorage.pawsZooms || '{}'); } catch {}
+let movies = [], drafts = {}, saved = {}, at = 0, step = 0, now = [], timer, busy = false;
+
+// Which project this page belongs to: owner.github.io/project/... Each project keeps its own key and changes.
+const host = /^([\w-]+)\.github\.io$/.exec(location.hostname), PROJECT = window.PAWS_PROJECT || (host ? host[1] + '/' + location.pathname.split('/')[1] : '');
+const store = {
+  get(k) { try { return localStorage[k + ':' + PROJECT] || ''; } catch { return ''; } },
+  set(k, v) { try { if (v) localStorage[k + ':' + PROJECT] = v; else delete localStorage[k + ':' + PROJECT]; } catch {} }
+};
+const read = k => { try { return JSON.parse(store.get(k) || '{}'); } catch { return {}; } };
+drafts = read('pawsZooms');
+try { if (localStorage.pawsZooms) { drafts = { ...JSON.parse(localStorage.pawsZooms), ...drafts }; delete localStorage.pawsZooms; } } catch {}
+// Saved changes take a minute to reach the site. Until then they're remembered here.
+{ const s = read('pawsSaved'); if (Date.now() - s.at < 600000) saved = s.zooms; }
+const keepDrafts = () => store.set('pawsZooms', Object.keys(drafts).length ? JSON.stringify(drafts) : '');
+const base = m => saved[key(m)] || original(m);
 
 function set(f) {
   if (step > 3) return;
   now[step] = fit(f);
   const m = movies[at], r = round(now);
-  if (same(r, original(m))) delete drafts[key(m)]; else drafts[key(m)] = r;
-  try { localStorage.pawsZooms = JSON.stringify(drafts); } catch {}
+  if (same(r, base(m))) delete drafts[key(m)]; else drafts[key(m)] = r;
+  keepDrafts();
   draw();
 }
-const change = () => { const n = Object.keys(drafts).length; $('count').textContent = n ? `${n} ${n === 1 ? 'movie' : 'movies'} changed` : 'No changes yet'; $('copy').disabled = !n; };
+const change = () => { if (busy) return; const n = Object.keys(drafts).length; $('count').textContent = n ? `${n} ${n === 1 ? 'movie' : 'movies'} to save` : 'No changes yet'; $('save').disabled = !n; $('keys').hidden = !store.get('pawsKey'); };
 function draw() {
   const all = [...now, WHOLE], whole = step > 3;
   document.querySelectorAll('.f').forEach((b, i) => {
@@ -65,7 +85,7 @@ function draw() {
 function open(i) {
   at = (i + movies.length) % movies.length; step = 0;
   const m = movies[at], src = m.image;
-  now = (drafts[key(m)] || original(m)).map(fit);
+  now = (drafts[key(m)] || base(m)).map(fit);
   $('movie').value = at; $('big').querySelector('img').src = src;
   $('map').innerHTML = `<img alt="" src="${src}">` + COLORS.slice(0, 4).map(() => '<div class="f"></div>').join('');
   $('shots').innerHTML = COLORS.map((c, i) => `<button type="button" style="--c:${c}" aria-label="Step ${i + 1}${i === 4 ? ', the whole picture' : ''}"><div class="view"><img alt="" src="${src}"></div><b>${i + 1}</b></button>`).join('');
@@ -109,9 +129,10 @@ fingers($('map'), (a, b, closer, r) => { if (step < 4) { const [x, y, h] = now[s
 $('size').addEventListener('input', () => { if (step < 4) set([now[step][0], now[step][1], MAX * (MIN / MAX) ** ($('size').value / 100)]); });
 $('movie').addEventListener('change', () => open(Number($('movie').value)));
 $('prev').addEventListener('click', () => open(at - 1)); $('next').addEventListener('click', () => open(at + 1));
-$('reset').addEventListener('click', () => { delete drafts[key(movies[at])]; const s = step; open(at); step = s; try { localStorage.pawsZooms = JSON.stringify(drafts); } catch {} draw(); });
+$('reset').addEventListener('click', () => { delete drafts[key(movies[at])]; const s = step; open(at); step = s; keepDrafts(); draw(); });
 addEventListener('keydown', e => {
   if (!$('show').hidden) { if (e.key === 'Escape') stop(); return; }
+  if ($('ask').open) return;
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && step < 4) { e.preventDefault(); const [x, y, h] = now[step]; set([x + d[0] * h * .05, y + d[1] * h * .05, h]); }
@@ -133,13 +154,79 @@ $('play').addEventListener('click', () => {
 $('show').addEventListener('click', stop);
 $('copy').addEventListener('click', async () => {
   const text = 'Zoom changes for Paws & Rewind: ' + JSON.stringify(drafts);
-  try { await navigator.clipboard.writeText(text); $('count').textContent = 'Copied. Now paste it to Claude.'; }
-  catch { $('text').hidden = false; $('text').value = text; $('text').select(); $('count').textContent = 'Copy this text for Claude.'; }
+  $('ask').close();
+  try { await navigator.clipboard.writeText(text); $('count').textContent = 'Copied.'; }
+  catch { $('text').hidden = false; $('text').value = text; $('text').select(); $('count').textContent = 'Copy this text.'; }
 });
+
+// Talks to GitHub with this project's key.
+async function hub(path, method = 'GET', body) {
+  const r = await fetch(`https://api.github.com/repos/${PROJECT}${path}`, { method, cache: 'no-store', body: body && JSON.stringify(body),
+    headers: { Authorization: 'Bearer ' + store.get('pawsKey'), Accept: 'application/vnd.github+json' } });
+  if (!r.ok) throw Object.assign(new Error('GitHub answered ' + r.status), { status: r.status });
+  return r.json();
+}
+const PAGES = ['index.html', 'play.html', 'zoom.html'];
+// Puts the changes into the newest copy of the game, as one update. Other people's edits are kept.
+async function publish(zooms) {
+  const branch = (await hub('')).default_branch, ref = '/git/ref/heads/' + branch, head = (await hub(ref)).object.sha;
+  const file = async f => { const c = (await hub(`/contents/docs/${f}?ref=${head}`)).content; return new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g, '')), x => x.charCodeAt(0))); };
+  const [list, ...pages] = await Promise.all(['movies.json', ...PAGES].map(file)), all = JSON.parse(list), names = [];
+  for (const [k, f] of Object.entries(zooms)) { const m = all.find(m => key(m) === k); if (m) { m.frames = f; names.push(m.title); } }
+  if (!names.length) throw new Error('Those movies are no longer in the game.');
+  const text = '[\n' + all.map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]\n';
+  // A new version number makes TVs and phones fetch the new file (see stamp.js).
+  const v = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text + head)))].slice(0, 4).map(b => b.toString(16).padStart(2, '0')).join('');
+  const put = (f, content) => ({ path: 'docs/' + f, mode: '100644', type: 'blob', content });
+  const tree = await hub('/git/trees', 'POST', { base_tree: (await hub('/git/commits/' + head)).tree.sha, tree: [put('movies.json', text), put('version.txt', v),
+    ...PAGES.map((f, i) => put(f, pages[i].replace(/(["'][\w.]+\.(?:js|css)\?v=)[0-9a-f]+/g, '$1' + v).replace(/(PAWS_VERSION = ')[0-9a-f]*'/, `$1${v}'`)))] });
+  const commit = await hub('/git/commits', 'POST', { message: 'Set zooms: ' + names.join(', '), tree: tree.sha, parents: [head] });
+  await hub('/git/refs/heads/' + branch, 'PATCH', { sha: commit.sha });
+}
+function ask(problem = '') {
+  document.querySelectorAll('.proj').forEach(b => { b.textContent = PROJECT; });
+  $('make').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: PROJECT.split('/')[1] + ' zoom editor', target_name: PROJECT.split('/')[0], contents: 'write' });
+  $('ask').querySelector('.bad').textContent = problem; $('key').value = '';
+  $('forget').hidden = !store.get('pawsKey'); $('copy').hidden = !Object.keys(drafts).length;
+  $('connect').querySelector('button').textContent = Object.keys(drafts).length ? 'Connect and save' : 'Connect';
+  if (!$('ask').open) $('ask').showModal();
+}
+async function save() {
+  const zooms = { ...drafts };
+  if (busy || !Object.keys(zooms).length) return change();
+  if (!store.get('pawsKey')) return ask();
+  busy = true; $('save').disabled = true; $('count').textContent = 'Saving…';
+  let problem = '', say = '';
+  try {
+    // If the game changed in the meantime, start again from the newer copy.
+    try { await publish(zooms); } catch (e) { if (![409, 422].includes(e.status)) throw e; await publish(zooms); }
+    Object.assign(saved, zooms); store.set('pawsSaved', JSON.stringify({ at: Date.now(), zooms: saved }));
+    for (const k in zooms) if (same(drafts[k], zooms[k])) delete drafts[k];
+    keepDrafts(); say = 'Saved! Live in about a minute.';
+  } catch (e) {
+    if (e.status === 401) { store.set('pawsKey', ''); problem = 'GitHub didn’t accept that key. It may be mistyped or expired.'; }
+    else if (e.status === 403 || e.status === 404) problem = `That key can’t change ${PROJECT}. Check steps 3 and 4, then paste a new one.`;
+    else say = e.status || !(e instanceof TypeError) ? `Not saved. ${e.message}` : 'Not saved. Check your internet connection.';
+  }
+  busy = false; draw();
+  if (say) $('count').textContent = say;
+  if (problem) ask(problem);
+}
+$('save').addEventListener('click', save);
+$('keys').addEventListener('click', () => ask());
+$('close').addEventListener('click', () => $('ask').close());
+$('forget').addEventListener('click', () => { store.set('pawsKey', ''); $('ask').close(); change(); });
+$('connect').addEventListener('submit', e => {
+  e.preventDefault();
+  const k = $('key').value.trim();
+  if (!/^[\w-]{20,}$/.test(k)) return ask('That doesn’t look like a GitHub key. It should be one long code.');
+  store.set('pawsKey', k); $('key').value = ''; $('ask').close(); save();
+});
+if (!PROJECT) { $('save').hidden = true; }
 fetch('movies.json?v=' + PAWS_VERSION).then(r => r.json()).then(list => {
   movies = list;
   // Drafts that are now in the game are finished.
-  for (const k of Object.keys(drafts)) { const m = movies.find(m => key(m) === k); if (!m || same(drafts[k], original(m))) delete drafts[k]; }
+  for (const k of Object.keys(drafts)) { const m = movies.find(m => key(m) === k); if (!m || same(drafts[k], base(m))) delete drafts[k]; }
   const games = [...new Set(movies.map(m => m.game))];
   $('movie').innerHTML = games.map(g => `<optgroup label="${g ? 'Game ' + g : 'Saved extras'}">${movies.map((m, i) => m.game === g ? `<option value="${i}"></option>` : '').join('')}</optgroup>`).join('');
   open(0);
