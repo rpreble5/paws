@@ -175,7 +175,7 @@
       const text = (li, c, v, got) => { const x = li.querySelector(c); x.textContent = v; x.classList.toggle('got', !!got); };
       each(s, (li, p) => {
         const movie = p.gained - p.bonus;
-        text(li, '.gs', p.year || '–'); text(li, '.pt', plus(p.bonus), p.bonus); text(li, '.yp', plus(p.bonus), p.bonus); text(li, '.mv', plus(movie), movie); text(li, '.tt', num(p.score - p.gained));
+        li.querySelector('.gs').innerHTML = p.year ? [...String(p.year)].map(d => `<i>${d}</i>`).join('') : '–'; text(li, '.pt', plus(p.bonus), p.bonus); text(li, '.yp', plus(p.bonus), p.bonus); text(li, '.mv', plus(movie), movie); text(li, '.tt', num(p.score - p.gained));
       });
       const digit = (i, loud) => { const d = q('.head').children[i]; d.firstChild.textContent = String(s.year)[i]; d.classList.add('on'); if (loud) { play('land', i); if (i === 3) play('chime'); } };
       const real = ms => { if (!s.still) return; const r = q('.real'); r.style.transition = ms ? 'opacity .8s' : 'none'; r.style.opacity = 1; picture('snap', ms); };

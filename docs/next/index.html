@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="next/style.css?v=6ccb97e4"><script>window.PAWS_VERSION = '6ccb97e4';</script>
+<!DOCTYPE html><html lang="en"><head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="next/style.css?v=ad3d6845"><script>window.PAWS_VERSION = 'ad3d6845';</script>
 <script>if (matchMedia('(max-width: 600px) and (pointer: coarse)').matches) location.replace('next/play.html');</script></head>
 <body><div class="tvwrap" style="height:100vh"><div id="tv"></div></div><p class="net" role="status">Opening the store…</p><p class="again" hidden>Picked up where you left off. <button type="button">Start over</button></p>
-<script src="qrcode.js?v=6ccb97e4"></script><script src="peerjs.min.js?v=6ccb97e4"></script><script src="next/game.js?v=6ccb97e4"></script><script src="next/sound.js?v=6ccb97e4"></script><script src="next/ui.js?v=6ccb97e4"></script><script src="net.js?v=6ccb97e4"></script><script>
+<script src="qrcode.js?v=ad3d6845"></script><script src="peerjs.min.js?v=ad3d6845"></script><script src="next/game.js?v=ad3d6845"></script><script src="next/sound.js?v=ad3d6845"></script><script src="next/ui.js?v=ad3d6845"></script><script src="net.js?v=ad3d6845"></script><script>
 const say = t => { document.querySelector('.net').textContent = t; };
 Promise.all(['movies.json', 'practice.json', 'titles.json'].map(f => fetch(f + '?v=' + PAWS_VERSION).then(r => r.json()))).then(([movies, practice, list]) => {
   let draw, net;
