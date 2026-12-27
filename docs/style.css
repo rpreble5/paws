@@ -123,3 +123,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .keypad output{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keypad output i{height:62px;background:#fff;border:3px solid var(--ink);border-radius:8px;font:400 38px/56px 'Bowlby One',Impact,sans-serif}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.phone .keys button{min-height:62px;padding:0;font-size:29px}.phone .keys .alt{font-size:19px}.phone .keypad .lock{min-height:60px;font-size:23px}
 @media(max-height:640px){.phone:has(.keypad){padding:10px 14px}.phone .keypad{gap:7px;padding:12px}.phone .keys button{min-height:50px}.keys{gap:7px}.keypad output i{height:50px;font-size:31px;line-height:45px}.phone .keypad .lock{min-height:50px}}
+.phone .keys button{background:#14595a;color:#fff;box-shadow:0 5px 0 #0a3435}.phone .keys .alt{background:#3a3644;box-shadow:0 5px 0 #1d1b24}
