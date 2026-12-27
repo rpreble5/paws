@@ -135,3 +135,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .slip .sum{border:0;background:var(--sun);margin:0 -18px -6px;padding:12px 18px;border-radius:0 0 10px 10px}.slip .sum dd{font-size:34px}
 @media(prefers-reduced-motion:reduce){.scores li em{animation:none}}
 .scores.settled li em{animation:none}
+.desk .go.many{gap:.28em!important}.desk .go.many button[aria-label]{font-size:.92em!important;padding-inline:.62em!important}.desk .go.many button.alt{font-size:.78em!important}

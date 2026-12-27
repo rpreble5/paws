@@ -141,7 +141,7 @@
       if (s.phase === 'lobby') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="lobby">${sign}
         <div class="counter${scan ? ' scan' : ''}">${join}<div class="desk">${scan ? '<h2>Scan to become a member</h2>' : ''}
         <ul class="chips">${chips(s) || '<li class="none">Waiting for the first member</li>'}</ul>
-        <div class="go">${s.games.length > 5 ? '<b>Game</b>' + starts(s, s.players.length ? '' : 'disabled').replace(/>Game (\d+)</g, ' aria-label="Game $1">$1<') : starts(s, s.players.length ? '' : 'disabled')}${s.practice ? `<button class="alt" data-next="practice" ${s.players.length ? '' : 'disabled'}>Practice</button>` : ''}</div></div></div></div>`;
+        <div class="go${s.games.length > 7 ? ' many' : ''}">${s.games.length > 5 ? '<b>Game</b>' + starts(s, s.players.length ? '' : 'disabled').replace(/>Game (\d+)</g, ' aria-label="Game $1">$1<') : starts(s, s.players.length ? '' : 'disabled')}${s.practice ? `<button class="alt" data-next="practice" ${s.players.length ? '' : 'disabled'}>Practice</button>` : ''}</div></div></div></div>`;
       if (s.phase === 'play') {
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="film"><img alt="Zoomed-in movie scene" src="${esc(s.image)}"></div>
           <div class="info"><p class="rent">${s.practising ? 'Practice' : s.games.length > 1 ? `Game ${s.game}: rental` : 'Rental'} ${s.nth} of ${s.of}</p><p class="worth"><strong></strong> points</p><p class="due"><span></span> <strong></strong></p></div><ul class="crew"></ul>`;

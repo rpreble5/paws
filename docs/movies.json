@@ -62,5 +62,9 @@
   {"game": 8, "title": "A Nightmare on Elm Street", "year": 1984, "image": "images/elmstreet.jpg", "x": 60, "y": 97, "zoom": 11, "also": ["Nightmare on Elm Street"], "still": "stills/elmstreet.jpg"},
   {"game": 8, "title": "Pirates of the Caribbean: Dead Man's Chest", "year": 2006, "image": "images/pirates.jpg", "x": 35, "y": 97, "zoom": 11, "also": ["Pirates of the Caribbean", "Dead Man's Chest", "Pirates of the Caribbean 2"], "still": "stills/pirates.jpg"},
   {"game": 8, "title": "Moulin Rouge!", "year": 2001, "image": "images/moulin.jpg", "x": 33, "y": 95, "zoom": 11, "still": "stills/moulin.jpg"},
-  {"game": 8, "title": "Willy Wonka & the Chocolate Factory", "year": 1971, "image": "images/wonka.jpg", "x": 45, "y": 97, "zoom": 11, "also": ["Willy Wonka"], "still": "stills/wonka.jpg"}
+  {"game": 8, "title": "Willy Wonka & the Chocolate Factory", "year": 1971, "image": "images/wonka.jpg", "x": 45, "y": 97, "zoom": 11, "also": ["Willy Wonka"], "still": "stills/wonka.jpg"},
+  {"game": 0, "title": "Mission: Impossible", "year": 1996, "image": "images/mission.jpg", "x": 60, "y": 96, "zoom": 11, "also": ["Mission Impossible 1"]},
+  {"game": 0, "title": "Batman Forever", "year": 1995, "image": "images/batmanforever.jpg", "x": 33, "y": 80, "zoom": 11, "still": "stills/batmanforever.jpg"},
+  {"game": 0, "title": "Atonement", "year": 2007, "image": "images/atonement.jpg", "x": 66, "y": 5, "zoom": 11, "still": "stills/atonement.jpg"},
+  {"game": 0, "title": "Beauty and the Beast", "year": 1991, "image": "images/beauty.jpg", "x": 58, "y": 97, "zoom": 11, "still": "stills/beauty.jpg"}
 ]
