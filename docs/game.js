@@ -48,7 +48,7 @@
     return [...az(exact), ...az(starts), ...az(inside)].slice(0, max);
   }
   // Player icons (drawn in ui.js), each with its own colour. Every player gets a different one.
-  const ICONS = { popcorn: '#8fb4f0', tape: '#f4b62c', glasses: '#c9a3e6', ticket: '#7fd0c4', reel: '#f3a6c0', clapper: '#9cc95a', soda: '#f7ead0', candy: '#ef6a4c' };
+  const ICONS = { popcorn: '#8fb4f0', tape: '#ffb08a', glasses: '#c9a3e6', ticket: '#7fd0c4', reel: '#f3a6c0', clapper: '#9cc95a', soda: '#f7ead0', candy: '#ef6a4c' };
 
   // What a right answer earns at each zoom step. How fast you type within a step doesn't matter.
   const POINTS = [1000, 800, 600, 400, 200];
@@ -66,6 +66,9 @@
     const h = m.zoom ** -(1 - i / 4), at = o => o + (.5 - o) * h;
     return [at(m.x / 100), at(m.y / 100), h];
   })).map(fit), [.5, .5, 1]];
+
+  // How long the TV takes to show the whole picture and the title, before the year question.
+  const ANSWER = 6200;
 
   class Game {
     constructor(movies, { seconds = 30, titles = [], practice = [], onchange = () => {} } = {}) {
@@ -93,7 +96,7 @@
     }
     // From the lobby this starts the chosen game, or practice. Later it moves things along.
     next({ game, practice, lobby } = {}) {
-      if (this.phase === 'play' || this.phase === 'year' || !this.players.length) return;
+      if (['play', 'answer', 'year'].includes(this.phase) || !this.players.length) return;
       const games = this.gameList(), after = games[games.indexOf(this.game) + 1];
       if (this.phase === 'final' || (this.phase === 'half' && lobby)) {
         this.phase = 'lobby'; this.practising = false; this.round = -1; this.deck = [];
@@ -120,7 +123,8 @@
       clearTimeout(this.timer);
       this.timer = setTimeout(() => {
         if (this.phase === 'year') return this.reveal();
-        if (this.stage + 1 >= POINTS.length) return this.askYear();
+        if (this.phase === 'answer') return this.askYear();
+        if (this.stage + 1 >= POINTS.length) return this.answer();
         this.step(this.stage + 1); this.onchange();
       }, ms);
     }
@@ -163,21 +167,27 @@
     check() {
       const here = this.players.filter(p => !p.away), beat = Math.max(0, Math.min(1200, this.start + this.limit - Date.now()));
       if (here.length && this.phase === 'play') {
-        if (here.every(p => p.solved)) return this.askYear();
+        if (here.every(p => p.solved)) return this.answer();
         if (here.every(p => p.solved || p.missed)) this.wait(beat);
       }
       if (here.length && this.phase === 'year' && here.every(p => p.done)) this.wait(beat);
       this.onchange();
     }
-    // Shows the title and everyone's guesses while players guess the year for a bonus.
-    askYear() {
+    // The TV pulls back to the whole picture and shows the title. Phones wait.
+    answer() {
       if (this.phase !== 'play') return;
+      this.phase = 'answer'; this.start = Date.now(); this.limit = Math.min(this.ms, ANSWER);
+      this.wait(this.limit); this.onchange();
+    }
+    // Shows everyone's guesses while players guess the year for a bonus.
+    askYear() {
+      if (this.phase !== 'answer') return;
       this.phase = 'year'; this.start = Date.now(); this.limit = Math.min(this.ms, 20000);
       this.wait(this.limit); this.onchange();
     }
     reveal() {
       if (this.phase !== 'year') return;
-      clearTimeout(this.timer); this.phase = 'reveal';
+      clearTimeout(this.timer); this.phase = 'reveal'; this.start = Date.now();
       const year = this.deck[this.round].year;
       this.players.forEach(p => {
         const off = Math.abs(p.year - year);
@@ -194,7 +204,7 @@
       };
       return [
         ...best('Eagle Eye', n => `${n} early ${n === 1 ? 'answer' : 'answers'}`, 'early'),
-        ...best('Time Traveler', n => `${n} points for years`, 'years'),
+        ...best('Time Traveler', n => `${n.toLocaleString('en-US')} points for years`, 'years'),
         ...best('Bold Guesser', n => `${n} wrong ${n === 1 ? 'guess' : 'guesses'}`, 'wrongs')
       ];
     }
@@ -205,7 +215,7 @@
     }
     restore(d) {
       const pool = d.practising ? this.practice : this.movies, deck = d.deck.map(t => pool.find(m => m.title === t));
-      if (!d.players.length || deck.some(m => !m) || !['lobby', 'play', 'year', 'reveal', 'half', 'final'].includes(d.phase)) return false;
+      if (!d.players.length || deck.some(m => !m) || !['lobby', 'play', 'answer', 'year', 'reveal', 'half', 'final'].includes(d.phase)) return false;
       const { phase, round, game, practising, stage } = d;
       Object.assign(this, { phase, round, game, practising, stage, deck, players: d.players.map(p => ({ ...p, away: false })) });
       this.players.forEach((p, i) => {
@@ -213,8 +223,8 @@
         p.kind = Object.keys(ICONS).find(k => !this.players.some(o => o.kind === k)); p.color = ICONS[p.kind];
       });
       // The current step gets its full time again.
-      this.start = Date.now(); this.limit = phase === 'year' ? Math.min(this.ms, 20000) : this.ms;
-      if (phase === 'play' || phase === 'year') this.wait(this.limit);
+      this.start = Date.now(); this.limit = phase === 'year' ? Math.min(this.ms, 20000) : phase === 'answer' ? Math.min(this.ms, ANSWER) : this.ms;
+      if (['play', 'answer', 'year'].includes(phase)) this.wait(this.limit);
       this.onchange(); return true;
     }
     reset() {
@@ -234,14 +244,14 @@
         // Guesses stay hidden until the movie is revealed, and years until the year is.
         players: this.players.map(({ name, color, kind, score, gained, solved, missed, skipped, away, done, tries, year, bonus }) => ({
           name, color, kind, score, gained, solved, missed, skipped, away, done,
-          ...(this.phase === 'year' || this.phase === 'reveal' ? { tries } : {}), ...(this.phase === 'reveal' ? { year, bonus } : {})
+          ...(this.phase === 'year' || this.phase === 'reveal' || (tv && this.phase === 'answer') ? { tries } : {}), ...(this.phase === 'reveal' ? { year, bonus } : {})
         }))
       };
       if (m && tv) Object.assign(s, { image: m.image, frames: frames(m), upcoming: this.deck[this.round + 1]?.image });
-      if (m && tv && (this.phase === 'year' || this.phase === 'reveal')) s.still = m.still;
+      if (m && tv && ['answer', 'year', 'reveal'].includes(this.phase)) s.still = m.still;
       if (tv && (this.phase === 'half' || this.phase === 'final')) Object.assign(s, { awards: this.awards(), gallery: this.deck.map(({ title, year, image, still }) => ({ title, year, image, still })) });
-      if (m && (this.phase === 'reveal' || this.phase === 'year')) s.title = m.title;
-      if (m && this.phase === 'reveal') s.year = m.year;
+      if (m && (this.phase === 'reveal' || this.phase === 'year' || (tv && this.phase === 'answer'))) s.title = m.title;
+      if (m && this.phase === 'reveal') { s.year = m.year; s.real = !!m.still; }
       if (!tv) s.you = this.players.findIndex(p => p.id === id);
       return s;
     }

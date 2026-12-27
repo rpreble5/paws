@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="style.css"><style>html,body,#phone{height:100%}</style></head>
-<body><div id="phone"></div><script src="game.js"></script><script src="ui.js"></script><script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="style.css"><style>html,body{height:100%}#phone{min-height:100%}</style></head>
+<body><div id="phone" class="phone"></div><script src="game.js"></script><script src="ui.js"></script><script>
 let titles = [], id = localStorage.paws;
 if (!id) id = localStorage.paws = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 const draw = PawsUI.mountPhone(document.getElementById('phone'), m => fetch('/api', { method: 'POST', body: JSON.stringify({ id, ...m }) }), text => PawsGame.suggest(titles, text));

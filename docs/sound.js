@@ -66,11 +66,14 @@
       tick: t => noise(t, .04, 1.8, { f: 2200, q: 6 }),
       reveal: t => { notes([[60, 64, 67], [65, 69, 72], [67, 72, 76, 79]], .14, .5, .1)(t); noise(t + .28, .9, .12, { type: 'highpass', f: 5000 }); },
       nobody: t => [58, 57, 56, 55].forEach((k, i) => tone(t + i * .26, hz(k), i === 3 ? .9 : .28, .13, { type: 'sawtooth', to: hz(k - (i === 3 ? 2 : .3)) })),
+      word: (t, i = 0) => tone(t, hz(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][i % 10]), .3, .16),                          // the title popping up
+      land: (t, i = 0) => { tone(t, 150 - i * 8, .3, .6, { type: 'sine', to: 45 }); tone(t, hz([60, 64, 67, 72][i % 4]), .5, .14); },   // each digit of the year
+      chime: t => notes([[79, 83, 86]], .1, .9, .1)(t),
       count: t => { for (let i = 0; i < 7; i++) tone(t + i * .1, hz(76 + i), .06, .09, { type: 'square' }); },
       lead: t => { tone(t, 1568, .5, .16); tone(t + .08, 2093, .7, .16); noise(t, .05, .3, { f: 3500, q: 3 }); },            // cash register
       final: t => { notes([[60, 64], [60, 64], [60, 64], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]], .17, .42, .11)(t); noise(t + .85, 1.4, .14, { type: 'highpass', f: 4500 }); }
     };
-    return { master, music, store, guess, play: (name, t = ctx.currentTime + .02) => FX[name](t), names: Object.keys(FX) };
+    return { master, music, store, guess, play: (name, t = ctx.currentTime + .02, i) => FX[name](t, i), names: Object.keys(FX) };
   }
 
   function create() {
@@ -80,7 +83,7 @@
     const loud = () => (mode === 'guess' ? QUIET : LOUD) * (volume / 50) ** 1.5;      // 50 is the normal level
     const live = () => !!ctx && ctx.state === 'running';
     const tell = () => listeners.forEach(f => f());
-    const play = name => live() && s.play(name);
+    const play = (name, i) => live() && s.play(name, undefined, i);
     const setMode = m => {
       if (m === mode) return;
       mode = m; n = 0; at = 0;
@@ -139,8 +142,7 @@
         if (x.players.length > p.players.length) play('join');
         if (x.phase !== p.phase || x.round !== p.round) {
           if (x.phase === 'play') play('tape');
-          if (x.phase === 'year') play(x.players.some(q => q.solved) ? 'reveal' : 'nobody');
-          if (x.phase === 'reveal') play('right');
+          if (x.phase === 'answer') play(x.players.some(q => q.solved) ? 'reveal' : 'nobody');
           if (x.phase === 'half') play('reveal');
           if (x.phase === 'final') play('final');
         } else if (x.phase === 'play') {

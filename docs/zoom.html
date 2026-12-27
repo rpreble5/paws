@@ -1,41 +1,41 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=ad3d6845"><script>window.PAWS_VERSION = 'ad3d6845';</script><style>
-html,body{height:100%;overflow:hidden;background:var(--deep)}body{margin:0;color:var(--paper);font:16px/1.3 Archivo,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=2a592b5e"><script>window.PAWS_VERSION = '2a592b5e';</script><style>
+html,body{height:100%;overflow:hidden;background:var(--back)}body{margin:0;color:var(--ink);font:16px/1.3 Archivo,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{height:100dvh;max-width:920px;margin:auto;box-sizing:border-box;padding:8px 12px;display:grid;grid-template-rows:auto auto auto auto minmax(90px,1fr) auto;gap:8px}
-button{touch-action:manipulation}
-.top{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}.top button{padding:0;font-size:20px;min-height:46px}
-.top select{min-width:0;font:700 17px Archivo,Arial,sans-serif;padding:0 10px;border:3px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
-.view{position:relative;overflow:hidden;aspect-ratio:2.1744;background:#083b3c}.view img{position:absolute;inset:0;margin:0 auto;height:100%;aspect-ratio:4/3;object-fit:cover;transform-origin:0 0;max-width:none;pointer-events:none}
+button{touch-action:manipulation}.quiet{background:#fff}dialog .quiet{background:var(--soft)}
+.movies{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}.movies button{padding:0;font-size:20px;min-height:46px}
+.movies select{min-width:0;font:700 17px Archivo,Arial,sans-serif;padding:0 10px;border:0;border-radius:.6em;background:#fff;color:var(--ink)}
+.view{position:relative;overflow:hidden;aspect-ratio:2.1744;background:#a9c3ea}.view img{position:absolute;inset:0;margin:0 auto;height:100%;aspect-ratio:4/3;object-fit:cover;transform-origin:0 0;max-width:none;pointer-events:none}
 #shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:640px;width:100%;margin:auto}
-#shots button{all:unset;cursor:pointer;position:relative;border:3px solid #0000;border-radius:7px;overflow:hidden;touch-action:manipulation}#shots .on{border-color:var(--c)}#shots button:focus-visible{outline:3px solid #fff}
-#shots b{position:absolute;left:0;top:0;min-width:22px;font:400 14px/22px 'Bowlby One',Impact,sans-serif;text-align:center;background:var(--c);color:var(--ink);border-radius:0 0 5px}
+#shots button{all:unset;cursor:pointer;position:relative;border:3px solid #0000;border-radius:7px;overflow:hidden;touch-action:manipulation}#shots .on{border-color:var(--c)}#shots button:focus-visible{outline:3px solid var(--ink)}
+#shots b{position:absolute;left:0;top:0;min-width:22px;font:800 14px/22px var(--big);text-align:center;background:var(--c);color:var(--ink);border-radius:0 0 5px}
 #big{width:min(100%,92dvh);margin:auto;box-sizing:content-box;outline:4px solid var(--c);border-radius:3px;touch-action:none;cursor:grab}#big:active{cursor:grabbing}#big.whole{cursor:default}
-.tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}.tools button{font-size:15px;padding:0 14px;min-height:44px}.tools input{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--sun)}
+.tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}.tools button{font-size:15px;padding:0 14px;min-height:44px}.tools input{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--ink)}
 .mapbox{min-height:0;display:grid;place-items:center;container-type:size}
 #map{position:relative;width:min(100cqw,133.33cqh);aspect-ratio:4/3;overflow:hidden;border-radius:4px;touch-action:none;cursor:pointer}#map>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .f{position:absolute;box-sizing:border-box;border:2px solid var(--c);box-shadow:0 0 0 1px #0009;pointer-events:none;opacity:.8}.f.on{border-width:3px;opacity:1;box-shadow:0 0 0 1px #000,0 0 0 3000px #0008;z-index:1}
 .save{display:flex;gap:12px;align-items:center;justify-content:space-between}.save span{flex:1}.save button{font-size:15px;min-height:46px;padding:0 16px;flex:none}.save [hidden]{display:none}
-dialog{box-sizing:border-box;width:min(94vw,520px);max-height:92dvh;overflow:auto;border:0;border-radius:12px;padding:18px;background:var(--paper);color:var(--ink);user-select:text;-webkit-user-select:text}dialog::backdrop{background:#000a}
-dialog h2{font:400 22px/1.15 'Bowlby One',Impact,sans-serif}dialog ol{margin:12px 0;padding-left:22px;display:grid;gap:7px;list-style:decimal}dialog a{color:#0b5a58;font-weight:700}dialog label{display:block;font-weight:900;margin-bottom:6px}
-dialog input{box-sizing:border-box;width:100%;font:16px Archivo,Arial,sans-serif;padding:12px;border:3px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}dialog .row button{font-size:15px;min-height:46px;padding:0 16px}dialog .bad{color:#b3271a;font-weight:700;margin-top:10px}dialog [hidden]{display:none}
+dialog{box-sizing:border-box;width:min(94vw,520px);max-height:92dvh;overflow:auto;border:0;border-radius:20px;padding:18px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}dialog::backdrop{background:#000a}
+dialog h2{font:800 23px/1.15 var(--big)}dialog ol{margin:12px 0;padding-left:22px;display:grid;gap:7px;list-style:decimal}dialog a{color:var(--ink);font-weight:700}dialog label{display:block;font-weight:700;margin-bottom:6px}
+dialog input{box-sizing:border-box;width:100%;font:16px Archivo,Arial,sans-serif;padding:12px;border:2px solid #221c3d40;border-radius:12px;background:#fff;color:var(--ink)}dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}dialog .row button{font-size:15px;min-height:46px;padding:0 16px}dialog .bad{color:#c62f25;font-weight:700;margin-top:10px}dialog [hidden]{display:none}
 #text{position:fixed;inset:auto 12px 70px;height:120px;z-index:4;user-select:text;-webkit-user-select:text}#text[hidden]{display:none}
-.play{position:fixed;inset:0;background:#000;z-index:5;display:grid;place-items:center;cursor:pointer}.play[hidden]{display:none}.play .view{width:min(100vw,217vh)}.play .view img{transition:transform 1.4s cubic-bezier(.5,0,.2,1)}.play p{position:absolute;top:16px;left:0;right:0;text-align:center;font-weight:700}
-@media(max-height:560px) and (min-width:640px){main{max-width:none;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr) auto}.top{grid-column:1}#shots{grid-column:2;grid-row:1}.bigbox{grid-column:1;grid-row:2}#big{width:min(100%,110dvh)}.mapbox{grid-column:2;grid-row:2}.tools{grid-column:1;grid-row:3}.save{grid-column:2;grid-row:3}}
+.play{position:fixed;inset:0;background:var(--back);z-index:5;display:grid;place-items:center;cursor:pointer}.play[hidden]{display:none}.play .view{width:min(100vw,217vh)}.play .view img{transition:transform 1.4s cubic-bezier(.5,0,.2,1)}.play p{position:absolute;top:16px;left:0;right:0;text-align:center;font-weight:700}
+@media(max-height:560px) and (min-width:640px){main{max-width:none;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr) auto}.movies{grid-column:1}#shots{grid-column:2;grid-row:1}.bigbox{grid-column:1;grid-row:2}#big{width:min(100%,110dvh)}.mapbox{grid-column:2;grid-row:2}.tools{grid-column:1;grid-row:3}.save{grid-column:2;grid-row:3}}
 </style></head><body><main>
-<div class="top"><button class="alt" id="prev" aria-label="Previous movie">&larr;</button><select id="movie" aria-label="Movie"></select><button class="alt" id="next" aria-label="Next movie">&rarr;</button></div>
+<div class="movies"><button class="quiet" id="prev" aria-label="Previous movie">&larr;</button><select id="movie" aria-label="Movie"></select><button class="quiet" id="next" aria-label="Next movie">&rarr;</button></div>
 <div id="shots"></div>
 <div class="bigbox"><div class="view" id="big"><img alt=""></div></div>
-<div class="tools"><label for="size">Zoom</label><input id="size" type="range" min="0" max="100" step="0.5"><button class="alt" id="reset">Undo</button><button id="play">Play</button></div>
+<div class="tools"><label for="size">Zoom</label><input id="size" type="range" min="0" max="100" step="0.5"><button class="quiet" id="reset">Undo</button><button id="play">Play</button></div>
 <div class="mapbox"><div id="map"></div></div>
-<div class="save"><span id="count" role="status"></span><button class="alt" id="keys" hidden>Key</button><button id="save">Save</button></div></main>
+<div class="save"><span id="count" role="status"></span><button class="quiet" id="keys" hidden>Key</button><button id="save">Save</button></div></main>
 <dialog id="ask"><h2>Connect this editor</h2><p>You only do this once on each device. The key works for <b class="proj"></b> alone.</p>
 <ol><li><a id="make" target="_blank" rel="noopener">Open GitHub's new key page</a> and sign in.</li><li>Give the key a name and choose when it expires.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b class="proj"></b>.</li><li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>.</li><li>Generate the key, copy it and paste it here.</li></ol>
 <form id="connect"><label for="key">Your key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="bad" role="alert"></p>
-<div class="row"><button>Connect and save</button><button type="button" class="alt" id="copy">Copy changes instead</button><button type="button" class="alt" id="share">Copy private editor link</button><button type="button" class="alt" id="forget">Remove key</button><button type="button" class="alt" id="close">Close</button></div></form></dialog>
+<div class="row"><button>Connect and save</button><button type="button" class="quiet" id="copy">Copy changes instead</button><button type="button" class="quiet" id="share">Copy private editor link</button><button type="button" class="quiet" id="forget">Remove key</button><button type="button" class="quiet" id="close">Close</button></div></form></dialog>
 <dialog id="oops"><h2>This editor link has stopped working</h2><p>Your changes are still here. Ask the person who sent you the link for a new one, then open it on this device and tap Save again.</p><div class="row"><button type="button" id="ok">OK</button></div></dialog>
 <textarea id="text" readonly hidden aria-label="Your changes"></textarea>
 <div class="play" id="show" hidden><div class="view"><img alt=""></div><p></p></div>
-<script src="game.js?v=ad3d6845"></script><script src="ui.js?v=ad3d6845"></script><script>
-const $ = id => document.getElementById(id), COLORS = ['#f7bd33', '#ff8f70', '#7fe0d0', '#f3a6c0', '#fff8e8'];
+<script src="game.js?v=2a592b5e"></script><script src="ui.js?v=2a592b5e"></script><script>
+const $ = id => document.getElementById(id), COLORS = ['#ff7a6e', '#ffb08a', '#7fe0c4', '#c9a3e6', '#8fb4f0'];
 const { fit, SHAPE, frames } = PawsGame, place = PawsUI.place, WHOLE = [.5, .5, 1], MIN = .04, MAX = 1 / SHAPE;
 const key = m => m.image.replace(/^images\/|\.\w+$/g, ''), round = f => f.map(r => r.map(n => Math.round(n * 1e4) / 1e4));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), original = m => round(frames(m).slice(0, 4));

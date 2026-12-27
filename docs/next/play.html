@@ -1,17 +1,1 @@
-<!DOCTYPE html><html lang="en"><head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="next/style.css?v=ad3d6845"><script>window.PAWS_VERSION = 'ad3d6845';</script><style>html,body,#phone{height:100%}</style></head>
-<body><div id="phone" class="phone"></div><p class="net" role="status"></p>
-<script src="peerjs.min.js?v=ad3d6845"></script><script src="next/game.js?v=ad3d6845"></script><script src="next/ui.js?v=ad3d6845"></script><script src="net.js?v=ad3d6845"></script><script>
-const el = document.getElementById('phone'), code = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '');
-addEventListener('hashchange', () => location.reload());
-if (!code) {
-  el.innerHTML = '<main>' + PawsUI.logo + '<form><label for="code">Code on the TV</label><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off"><button>Join</button></form></main>';
-  el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = el.querySelector('input').value.trim(); if (v) location.hash = v.toUpperCase(); });
-} else {
-  let titles = [], send, id;
-  try { id = localStorage.paws; } catch {}
-  if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.paws = id; } catch {} }
-  const draw = PawsUI.mountPhone(el, m => send(m), text => PawsGame.suggest(titles, text));
-  Promise.all(['movies.json', 'practice.json', 'titles.json'].map(f => fetch(f + '?v=' + PAWS_VERSION).then(r => r.json()))).then(([m, p, list]) => { titles = PawsGame.allTitles(list, [...m, ...p]); });
-  send = PawsNet.join(code, id, draw, t => { document.querySelector('.net').textContent = t; });
-}
-</script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Paws & Rewind</title><script>location.replace('../play.html' + location.hash);</script></head><body><a href="../play.html">Paws & Rewind</a></body></html>

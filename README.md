@@ -1,6 +1,6 @@
 # Paws & Rewind
 
-A party game with a 1990s video store look. Famous movie scenes, recreated by pets, zoom out in steps on the TV
+A party game with a video rental theme. Famous movie scenes, recreated by pets, zoom out in steps on the TV
 while everybody guesses the movie on their phone.
 
 ## Play on the web
@@ -32,12 +32,11 @@ Each picture zooms out in five steps, worth 1000, 800, 600, 400 and 200 points.
 Everyone who gets it in the same step earns the same. You get one guess per step, or you can skip.
 A step lasts up to 30 seconds and ends as soon as everybody has guessed or skipped.
 
-Then the TV shows what everybody guessed, and there's a bonus for the year:
+Then the TV shows the title and what everybody guessed, and there's a bonus for the year:
 300 points for the exact year, 200 within 2 years, 100 within 5.
 
 Press M on the TV computer to mute, or the up and down arrows to change the music volume.
 The songs are in `docs/music`, listed at the top of `docs/sound.js`.
-For holiday decorations, set `HOLIDAY` to `true` in `docs/ui.js`.
 
 ## Use your own pictures
 
@@ -68,5 +67,5 @@ Run `node stamp.js` before uploading, so browsers fetch the new files and don't 
 ## Credits
 
 Movie titles from [Wikidata](https://www.wikidata.org) (public domain, CC0), plus some from vega-datasets and by hand. QR codes by qrcode-generator (MIT).
-Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`).
+Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`). Fonts: Bricolage Grotesque and Archivo (SIL Open Font License, see `docs/fonts`).
 The pictures are AI-made parodies for private fun. The movies belong to their owners.
