@@ -23,7 +23,7 @@
     const c = TAPES[(i * 7 + n * 5 + (i * i) % 4) % TAPES.length];
     return `<i style="background:${c};height:${88 + (i * 5 + n) % 3 * 5}%"></i>`; }).join('')}</div>`;
   // Holiday touches. Set to false when the season is over.
-  const HOLIDAY = true;
+  const HOLIDAY = false;
   const hat = HOLIDAY ? '<svg class="hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 60C18 22 48 2 84 16c8 4 10 14 6 22-8-6-14-4-16 0l8 22z" fill="#d93a2b" stroke="#7d1a12" stroke-width="3"/><rect x="6" y="54" width="82" height="20" rx="10" fill="#fff"/><circle cx="89" cy="42" r="10" fill="#fff"/></svg>' : '';
   const BULBS = ['#d93a2b', '#f7bd33', '#3b8a57', '#2c6fd0'];
   const lights = HOLIDAY ? `<div class="lights" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--b:${BULBS[i % 4]};animation-delay:${-(i % 4) * .8}s"></i>`).join('')}</div>` : '';
@@ -168,7 +168,7 @@
         <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${num(p.score)}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
       if (s.phase === 'final') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 2 ? w.length + '-way tie!' : w.map(p => esc(p.name)).join(' & ')}</p>${awards(s)}</div>
-        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${num(p.score)}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Happy holidays!</p><button data-next>Back to the lobby</button></div></div>`; }
+        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${num(p.score)}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Thanks for renting!</p><button data-next>Back to the lobby</button></div></div>`; }
       if (s.phase === 'half' || s.phase === 'final') gallery(s);
     };
   }

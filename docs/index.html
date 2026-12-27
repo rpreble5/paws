@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="style.css?v=3df98739"><script>window.PAWS_VERSION = '3df98739';</script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Paws & Rewind</title><link rel="stylesheet" href="style.css?v=4d3b07d6"><script>window.PAWS_VERSION = '4d3b07d6';</script>
 <script>if (matchMedia('(max-width: 600px) and (pointer: coarse)').matches) location.replace('play.html');</script></head>
 <body><div class="tvwrap" style="height:100vh"><div id="tv"></div></div><p class="net" role="status">Opening the store…</p><p class="again" hidden>Picked up where you left off. <button type="button">Start over</button></p>
-<script src="qrcode.js?v=3df98739"></script><script src="peerjs.min.js?v=3df98739"></script><script src="game.js?v=3df98739"></script><script src="sound.js?v=3df98739"></script><script src="ui.js?v=3df98739"></script><script src="net.js?v=3df98739"></script><script>
+<script src="qrcode.js?v=4d3b07d6"></script><script src="peerjs.min.js?v=4d3b07d6"></script><script src="game.js?v=4d3b07d6"></script><script src="sound.js?v=4d3b07d6"></script><script src="ui.js?v=4d3b07d6"></script><script src="net.js?v=4d3b07d6"></script><script>
 const say = t => { document.querySelector('.net').textContent = t; };
 Promise.all(['movies.json', 'practice.json', 'titles.json'].map(f => fetch(f + '?v=' + PAWS_VERSION).then(r => r.json()))).then(([movies, practice, list]) => {
   let draw, net;

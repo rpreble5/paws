@@ -37,7 +37,7 @@ Then the TV shows what everybody guessed, and there's a bonus for the year:
 
 Press M on the TV computer to mute, or the up and down arrows to change the music volume.
 The songs are in `docs/music`, listed at the top of `docs/sound.js`.
-To turn off the holiday decorations, set `HOLIDAY` to `false` in `docs/ui.js`.
+For holiday decorations, set `HOLIDAY` to `true` in `docs/ui.js`.
 
 ## Use your own pictures
 
