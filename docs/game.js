@@ -55,10 +55,17 @@
 
   // What the TV shows at each step: [centre x, centre y, height], as parts of the picture. The last is all of it.
   // "frames" in movies.json (from the zoom editor) sets the first four; otherwise they follow x, y and zoom.
+  // Every frame has the TV's shape and stays on the picture.
+  const SHAPE = 2.1744 / (4 / 3);
+  const fit = ([x, y, h]) => {
+    h = Math.min(1 / SHAPE, Math.max(.04, h));
+    const w = h * SHAPE / 2, keep = (n, half) => Math.min(1 - half, Math.max(half, n));
+    return [keep(x, w), keep(y, h / 2), h];
+  };
   const frames = m => [...(m.frames || [0, 1, 2, 3].map(i => {
     const h = m.zoom ** -(1 - i / 4), at = o => o + (.5 - o) * h;
     return [at(m.x / 100), at(m.y / 100), h];
-  })), [.5, .5, 1]];
+  })).map(fit), [.5, .5, 1]];
 
   class Game {
     constructor(movies, { seconds = 30, titles = [], practice = [], onchange = () => {} } = {}) {
@@ -239,6 +246,6 @@
       return s;
     }
   }
-  const api = { Game, frames, ICONS, matches, allTitles, suggest };
+  const api = { Game, frames, fit, SHAPE, ICONS, matches, allTitles, suggest };
   if (typeof module !== 'undefined') module.exports = api; else root.PawsGame = api;
 })(this);
