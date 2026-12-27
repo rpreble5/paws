@@ -1,14 +1,13 @@
 // Background songs, and sound effects made with the browser's own synthesizer. Plays on the TV only.
 // If the songs can't load, simple synthesizer music plays instead. An empty list always uses that.
 (function (root) {
-  const SONGS = ['music/jingle-1.mp3', 'music/cocktail-1.mp3', 'music/frosty-1.mp3', 'music/jingle-2.mp3',
-    'music/cocktail-2.mp3', 'music/frosty-2.mp3', 'music/jingle-3.mp3'];
+  const SONGS = ['music/cocktail-1.mp3', 'music/cocktail-2.mp3'];
   const LOUD = .15, QUIET = .08;                                  // song volume, and while people guess
   const hz = n => 440 * 2 ** ((n - 69) / 12);                     // MIDI note number to pitch
 
   function synth(ctx) {
     const master = ctx.createGain(), squash = ctx.createDynamicsCompressor(), music = ctx.createGain(), fx = ctx.createGain();
-    music.gain.value = .8; fx.gain.value = .8;
+    music.gain.value = .8; fx.gain.value = 2;
     music.connect(master); fx.connect(master); master.connect(squash); squash.connect(ctx.destination);
     const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = hiss.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

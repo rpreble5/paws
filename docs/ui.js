@@ -199,6 +199,17 @@
       send(i.name === 'who' ? { type: 'join', name: v, icon } : i.name === 'year' ? { type: 'year', text: v } : { type: 'guess', text: v });
       if (i.name !== 'who') { i.value = ''; offer(i); }
     });
+    // The year keypad. Works with a real keyboard too.
+    const press = k => {
+      const form = el.querySelector('.keypad');
+      if (!form) return;
+      const i = form.elements.year;
+      i.value = k === 'del' ? i.value.slice(0, -1) : (i.value + k).slice(0, 4);
+      form.querySelectorAll('output i').forEach((d, n) => { d.textContent = i.value[n] || ''; });
+      form.querySelector('.lock').disabled = i.value.length < 4;
+    };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) press(b.dataset.key); });
+    addEventListener('keydown', e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); });
     el.addEventListener('click', e => e.target.closest('[data-skip]') && send({ type: 'skip' }));
     return s => {
       const p = s.players[s.you], host = s.you === 0;
@@ -213,11 +224,13 @@
           : s.phase === 'play' ? (p.solved ? `<h2 class="big">+${p.gained}</h2><p>Got it! Don’t say it out loud.</p>`
             : `<form class="ask" autocomplete="off"><label for="guess">What’s the movie? <span class="now"></span></label><input id="guess" name="guess" maxlength="80" autocapitalize="off" autocorrect="off" placeholder="Start typing a title" enterkeyhint="send"><div class="pair"><button>Guess</button><button type="button" class="alt" data-skip>Skip</button></div><p class="msg" role="status"></p><div class="picks"></div></form>`)
           : s.phase === 'year' ? (p.done ? `<h2>${esc(s.title)}</h2><p>Your answer is in. Watch the TV.</p>`
-            : `<form class="ask" autocomplete="off"><label for="year">${esc(s.title)}: what year?</label><input id="year" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="For example, 1985" title="A year with four digits" enterkeyhint="send"><div class="pair"><button>Lock it in</button><button type="button" class="alt" data-skip>Skip</button></div><p>Exact year: 300 points. Within 2 years: 200. Within 5: 100.</p></form>`)
+            : `<form class="ask keypad" autocomplete="off"><h2>${esc(s.title)}</h2><p>What year did it come out?</p><input type="hidden" name="year"><output aria-label="Year">${'<i></i>'.repeat(4)}</output>
+              <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-key="${n}">${n}</button>`).join('')}<button type="button" class="alt" data-skip>Skip</button><button type="button" data-key="0">0</button><button type="button" class="alt" data-key="del" aria-label="Delete">⌫</button></div>
+              <button class="lock" disabled>Lock it in</button></form>`)
           : s.phase === 'reveal' ? `<h2>${esc(s.title)} (${s.year})</h2><h2 class="big">${p.gained ? '+' + p.gained : 'No points'}</h2><p>${p.bonus ? `Includes ${p.bonus} for the year. ` : ''}${p.score} total</p>${next(s.nth < s.of ? 'Next rental' : 'See the scores')}`
           : s.phase === 'half' ? `${card}<h2>${p.score} points</h2><p>Game ${s.game} done</p>${next(`Start game ${s.after}`)}${host ? '<button class="alt" data-next="lobby">Stop here</button>' : ''}`
           : `${card}<h2>${p.score} points</h2>${next('Back to the lobby')}`;
-        if ((s.phase === 'play' && !p?.solved) || (s.phase === 'year' && !p?.done)) el.querySelector('input')?.focus({ preventScroll: true });
+        if (s.phase === 'play' && !p?.solved) el.querySelector('input')?.focus({ preventScroll: true });
       }
       if (!p) pick(s);
       const msg = el.querySelector('.msg');
