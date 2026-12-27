@@ -49,5 +49,7 @@
   {"game": 7, "title": "Austin Powers: International Man of Mystery", "year": 1997, "image": "images/austin.jpg", "x": 50, "y": 6, "zoom": 11, "also": ["Austin Powers", "Austin Powers 1", "International Man of Mystery", "Austin Powers: The Spy Who Shagged Me", "Austin Powers in Goldmember"], "still": "stills/austin.jpg"},
   {"game": 7, "title": "A Christmas Story", "year": 1983, "image": "images/christmas.jpg", "x": 34, "y": 3, "zoom": 11, "also": ["Christmas Story"], "still": "stills/christmas.jpg"},
   {"game": 7, "title": "Spider-Man", "year": 2002, "image": "images/spiderman.jpg", "x": 56, "y": 4, "zoom": 11, "also": ["Spiderman", "Spider-Man 1"], "still": "stills/spiderman.jpg"},
-  {"game": 7, "title": "The Rocky Horror Picture Show", "year": 1975, "image": "images/rockyhorror.jpg", "x": 50, "y": 3, "zoom": 11, "also": ["Rocky Horror"], "still": "stills/rockyhorror.jpg"}
+  {"game": 7, "title": "The Rocky Horror Picture Show", "year": 1975, "image": "images/rockyhorror.jpg", "x": 50, "y": 3, "zoom": 11, "also": ["Rocky Horror"], "still": "stills/rockyhorror.jpg"},
+  {"game": 7, "title": "The Notebook", "year": 2004, "image": "images/notebook.jpg", "x": 38, "y": 90, "zoom": 11, "still": "stills/notebook.jpg"},
+  {"game": 7, "title": "The Exorcist", "year": 1973, "image": "images/exorcist.jpg", "x": 40, "y": 97, "zoom": 11, "still": "stills/exorcist.jpg"}
 ]
