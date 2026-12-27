@@ -58,6 +58,6 @@ Run `node stamp.js` before uploading, so browsers fetch the new files and don't 
 
 ## Credits
 
-Title list based on the movies data in vega-datasets, plus about 1,000 hand-picked additions. QR codes by qrcode-generator (MIT).
+Movie titles from [Wikidata](https://www.wikidata.org) (public domain, CC0), plus some from vega-datasets and by hand. QR codes by qrcode-generator (MIT).
 Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`).
 The pictures are AI-made parodies for private fun. The movies belong to their owners.
