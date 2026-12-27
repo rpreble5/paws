@@ -53,6 +53,13 @@
   // What a right answer earns at each zoom step. How fast you type within a step doesn't matter.
   const POINTS = [1000, 800, 600, 400, 200];
 
+  // What the TV shows at each step: [centre x, centre y, height], as parts of the picture. The last is all of it.
+  // "frames" in movies.json (from the zoom editor) sets the first four; otherwise they follow x, y and zoom.
+  const frames = m => [...(m.frames || [0, 1, 2, 3].map(i => {
+    const h = m.zoom ** -(1 - i / 4), at = o => o + (.5 - o) * h;
+    return [at(m.x / 100), at(m.y / 100), h];
+  })), [.5, .5, 1]];
+
   class Game {
     constructor(movies, { seconds = 30, titles = [], practice = [], onchange = () => {} } = {}) {
       Object.assign(this, { movies, practice, practising: false, ms: seconds * 1000, onchange, known: new Set(titles.map(norm)) });
@@ -223,7 +230,7 @@
           ...(this.phase === 'year' || this.phase === 'reveal' ? { tries } : {}), ...(this.phase === 'reveal' ? { year, bonus } : {})
         }))
       };
-      if (m && tv) Object.assign(s, { image: m.image, x: m.x, y: m.y, zoom: m.zoom, upcoming: this.deck[this.round + 1]?.image });
+      if (m && tv) Object.assign(s, { image: m.image, frames: frames(m), upcoming: this.deck[this.round + 1]?.image });
       if (m && tv && (this.phase === 'year' || this.phase === 'reveal')) s.still = m.still;
       if (tv && (this.phase === 'half' || this.phase === 'final')) Object.assign(s, { awards: this.awards(), gallery: this.deck.map(({ title, year, image, still }) => ({ title, year, image, still })) });
       if (m && (this.phase === 'reveal' || this.phase === 'year')) s.title = m.title;
@@ -232,6 +239,6 @@
       return s;
     }
   }
-  const api = { Game, ICONS, matches, allTitles, suggest };
+  const api = { Game, frames, ICONS, matches, allTitles, suggest };
   if (typeof module !== 'undefined') module.exports = api; else root.PawsGame = api;
 })(this);

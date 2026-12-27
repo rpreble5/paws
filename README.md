@@ -46,11 +46,17 @@ Put 4:3 pictures in `docs/images`, then edit `docs/movies.json`:
 - `game`: which game it belongs to. 0 saves it as an extra
 - `title`, `year`, and `also` (other answers to accept)
 - `image`: for example `images/titanic.jpg`
+- `frames`: optional, exact frames for the first four steps, made with the zoom editor (`docs/zoom.html`)
 - `still`: optional, the real movie frame to show with the year
 - `x`, `y`: where the zoom starts, in percent from the left and top
 - `zoom`: how close it starts (14 is very close, 6 is easier)
 
 Phones suggest titles from `docs/titles.json`. Movies in your game are added automatically.
+
+## Choosing the zooms
+
+Open `docs/zoom.html` on the web page, adjust the frames and choose "Copy changes".
+Save the copied text to a file and run `node zooms.js that-file.txt` to put them in the game.
 
 ## After changing anything
 

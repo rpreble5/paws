@@ -136,3 +136,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 @media(prefers-reduced-motion:reduce){.scores li em{animation:none}}
 .scores.settled li em{animation:none}
 .desk .go.many{gap:.28em!important}.desk .go.many button[aria-label]{font-size:.92em!important;padding-inline:.62em!important}.desk .go.many button.alt{font-size:.78em!important}
+.film img{transform-origin:0 0}

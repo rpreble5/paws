@@ -15,6 +15,8 @@
   };
   const head = (kind, c) => `<svg class="pet" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}" stroke="#1c1a22" stroke-width="3"/><g transform="translate(3 3) scale(.94)">${ART[kind] || ART.popcorn}</g></svg>`;
   const num = n => n.toLocaleString('en-US');
+  // Moves and scales a picture so this part of it fills the screen.
+  const place = ([x, y, h]) => `translate(${50 - 100 * x / h}%, ${50 - 100 * y / h}%) scale(${1 / h})`;
   const ranked = s => [...s.players].sort((a, b) => b.score - a.score);
   const TAPES = ['#c8372d', '#f4b62c', '#1d1b24', '#f7ead0', '#2c4f9e', '#1d1b24', '#e77f34', '#7a2f56', '#f7ead0', '#1d1b24', '#3b8a57'];
   const shelf = n => `<div class="shelf"><b>${['New releases', 'Staff picks', 'Family'][n]}</b>${Array.from({ length: 44 }, (_, i) => {
@@ -109,7 +111,7 @@
       el.querySelector('.crew').innerHTML = crew(s);
       el.querySelector('.worth strong').textContent = s.worth;
       el.querySelector('.due span').textContent = s.stage + 1 < s.stages ? 'Zooms out in' : 'Due back in';
-      el.querySelector('img').style.transform = `scale(${s.zoom ** (1 - s.stage / (s.stages - 1))})`;
+      el.querySelector('.film img').style.transform = place(s.frames[s.stage]);
       due = performance.now() - s.elapsed + s.ms;
     };
     const awards = s => s.awards?.length ? `<ul class="awards">${s.awards.map(a => `<li><b>${esc(a.title)}</b><span>${a.who.map(esc).join(' & ')}<small>${esc(a.why)}</small></span></li>`).join('')}</ul>` : '';
@@ -145,7 +147,6 @@
       if (s.phase === 'play') {
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}</div><div class="film"><img alt="Zoomed-in movie scene" src="${esc(s.image)}"></div>
           <div class="info"><p class="rent">${s.practising ? 'Practice' : s.games.length > 1 ? `Game ${s.game}: rental` : 'Rental'} ${s.nth} of ${s.of}</p><p class="worth"><strong></strong> points</p><p class="due"><span></span> <strong></strong></p></div><ul class="crew"></ul>`;
-        el.querySelector('img').style.transformOrigin = `${s.x}% ${s.y}%`;
         step(s);
         if (s.upcoming) new Image().src = s.upcoming;
         countdown('.due strong');
@@ -244,5 +245,5 @@
       }
     };
   }
-  root.PawsUI = { mountTV, mountPhone };
+  root.PawsUI = { mountTV, mountPhone, place };
 })(this);
