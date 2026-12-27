@@ -60,10 +60,10 @@
   {"game":8,"title":"The Notebook","year":2004,"image":"images/notebook.jpg","x":38,"y":90,"zoom":11,"still":"stills/notebook.jpg"},
   {"game":8,"title":"The Sixth Sense","year":1999,"image":"images/sixthsense.jpg","x":60,"y":97,"zoom":11,"also":["6th Sense"],"still":"stills/sixthsense.jpg"},
   {"game":8,"title":"Labyrinth","year":1986,"image":"images/labyrinth.jpg","x":62,"y":8,"zoom":11,"still":"stills/labyrinth.jpg"},
-  {"game":8,"title":"A Nightmare on Elm Street","year":1984,"image":"images/elmstreet.jpg","x":60,"y":97,"zoom":11,"also":["Nightmare on Elm Street"],"still":"stills/elmstreet.jpg"},
+  {"game":8,"title":"A Nightmare on Elm Street","year":1984,"image":"images/elmstreet.jpg","x":60,"y":97,"zoom":11,"also":["Nightmare on Elm Street"],"still":"stills/elmstreet.jpg","frames":[[0.4739,0.7707,0.0909],[0.4788,0.7778,0.1656],[0.4835,0.7418,0.3015],[0.4772,0.7239,0.5491]]},
   {"game":8,"title":"Pirates of the Caribbean: Dead Man's Chest","year":2006,"image":"images/pirates.jpg","x":35,"y":97,"zoom":11,"also":["Pirates of the Caribbean","Dead Man's Chest","Pirates of the Caribbean 2"],"still":"stills/pirates.jpg"},
   {"game":8,"title":"Moulin Rouge!","year":2001,"image":"images/moulin.jpg","x":33,"y":95,"zoom":11,"still":"stills/moulin.jpg"},
-  {"game":8,"title":"Batman Forever","year":1995,"image":"images/batmanforever.jpg","x":33,"y":80,"zoom":11,"still":"stills/batmanforever.jpg"},
+  {"game":8,"title":"Batman Forever","year":1995,"image":"images/batmanforever.jpg","x":33,"y":80,"zoom":11,"still":"stills/batmanforever.jpg","frames":[[0.194,0.6393,0.0909],[0.1744,0.6179,0.1656],[0.1897,0.5734,0.2327],[0.253,0.5682,0.3099]]},
   {"game":8,"title":"Beauty and the Beast","year":1991,"image":"images/beauty.jpg","x":58,"y":97,"zoom":11,"still":"stills/beauty.jpg","frames":[[0.8942,0.3102,0.0909],[0.8453,0.2913,0.1656],[0.7474,0.2405,0.3015],[0.5487,0.2746,0.5491]]},
   {"game":0,"title":"The Rocky Horror Picture Show","year":1975,"image":"images/rockyhorror.jpg","x":50,"y":3,"zoom":11,"also":["Rocky Horror"],"still":"stills/rockyhorror.jpg"},
   {"game":0,"title":"Atonement","year":2007,"image":"images/atonement.jpg","x":66,"y":5,"zoom":11,"still":"stills/atonement.jpg"}
