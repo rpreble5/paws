@@ -51,5 +51,6 @@
   {"game": 7, "title": "Spider-Man", "year": 2002, "image": "images/spiderman.jpg", "x": 56, "y": 4, "zoom": 11, "also": ["Spiderman", "Spider-Man 1"], "still": "stills/spiderman.jpg"},
   {"game": 7, "title": "The Rocky Horror Picture Show", "year": 1975, "image": "images/rockyhorror.jpg", "x": 50, "y": 3, "zoom": 11, "also": ["Rocky Horror"], "still": "stills/rockyhorror.jpg"},
   {"game": 7, "title": "The Notebook", "year": 2004, "image": "images/notebook.jpg", "x": 38, "y": 90, "zoom": 11, "still": "stills/notebook.jpg"},
-  {"game": 7, "title": "The Exorcist", "year": 1973, "image": "images/exorcist.jpg", "x": 40, "y": 97, "zoom": 11, "still": "stills/exorcist.jpg"}
+  {"game": 7, "title": "The Exorcist", "year": 1973, "image": "images/exorcist.jpg", "x": 40, "y": 97, "zoom": 11, "still": "stills/exorcist.jpg"},
+  {"game": 7, "title": "Grease", "year": 1978, "image": "images/grease.jpg", "x": 53, "y": 95, "zoom": 11, "still": "stills/grease.jpg"}
 ]
