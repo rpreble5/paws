@@ -1,7 +1,9 @@
-// Background songs, and sound effects made with the browser's own synthesizer. Plays on the TV only.
+// Background songs and sound effects. Plays on the TV only.
 // If the songs can't load, simple synthesizer music plays instead. An empty list always uses that.
 (function (root) {
   const SONGS = ['music/cocktail-1.mp3', 'music/cocktail-2.mp3'];
+  // Each of these is a file in the sounds folder. Put another mp3 there under the same name to change one.
+  const EFFECTS = ['join', 'start', 'zoom', 'right', 'wrong', 'title', 'digit', 'last-digit', 'scores', 'winner'];
   const LOUD = .15, QUIET = .08;                                  // song volume, and while people guess
   const hz = n => 440 * 2 ** ((n - 69) / 12);                     // MIDI note number to pitch
 
@@ -56,34 +58,26 @@
       if (stage > 3 && s % 2) hat(t, .045);
     };
 
-    const notes = (list, gap, len, vol, type = 'triangle') => t => list.forEach((k, i) => [].concat(k).forEach(x => tone(t + i * gap, hz(x), len, vol, { type })));
-    const FX = {
-      join: t => { tone(t, 1760, .09, .16, { type: 'square' }); tone(t + .1, 2217, .1, .12, { type: 'square' }); },        // card scanner
-      tape: t => { noise(t, .07, .5, { f: 500 }); tone(t, 95, .12, .5, { type: 'sine', to: 50 }); noise(t + .2, .05, .6, { f: 900 }); tone(t + .2, 75, .16, .6, { type: 'sine', to: 40 }); },
-      zoom: t => { noise(t, 1.1, .4, { f: 2600, to: 260, q: 1.6, attack: .25 }); noise(t + 1.15, .04, .35, { f: 1200 }); },
-      right: t => notes([79, 84, 88], .07, .32, .2)(t),
-      wrong: t => { tone(t, 165, .2, .13, { type: 'sawtooth' }); tone(t + .2, 116, .34, .13, { type: 'sawtooth' }); },
-      tick: t => noise(t, .04, 1.8, { f: 2200, q: 6 }),
-      reveal: t => { notes([[60, 64, 67], [65, 69, 72], [67, 72, 76, 79]], .14, .5, .1)(t); noise(t + .28, .9, .12, { type: 'highpass', f: 5000 }); },
-      nobody: t => [58, 57, 56, 55].forEach((k, i) => tone(t + i * .26, hz(k), i === 3 ? .9 : .28, .13, { type: 'sawtooth', to: hz(k - (i === 3 ? 2 : .3)) })),
-      word: (t, i = 0) => tone(t, hz(72 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][i % 10]), .3, .16),                          // the title popping up
-      land: (t, i = 0) => { tone(t, 150 - i * 8, .3, .6, { type: 'sine', to: 45 }); tone(t, hz([60, 64, 67, 72][i % 4]), .5, .14); },   // each digit of the year
-      chime: t => notes([[79, 83, 86]], .1, .9, .1)(t),
-      count: t => { for (let i = 0; i < 7; i++) tone(t + i * .1, hz(76 + i), .06, .09, { type: 'square' }); },
-      lead: t => { tone(t, 1568, .5, .16); tone(t + .08, 2093, .7, .16); noise(t, .05, .3, { f: 3500, q: 3 }); },            // cash register
-      final: t => { notes([[60, 64], [60, 64], [60, 64], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]], .17, .42, .11)(t); noise(t + .85, 1.4, .14, { type: 'highpass', f: 4500 }); }
+    const tick = t => noise(t, .04, 1.8, { f: 2200, q: 6 });      // the last three seconds
+    const effects = {}, level = ctx.createGain();                   // name -> decoded recording
+    level.gain.value = .5; level.connect(fx);
+    const play = (name, t = ctx.currentTime) => {
+      if (name === 'tick') return tick(t + .02);
+      if (!effects[name]) return;
+      const b = ctx.createBufferSource(); b.buffer = effects[name]; b.connect(level); b.start(t);
     };
-    return { master, music, store, guess, play: (name, t = ctx.currentTime + .02, i) => FX[name](t, i), names: Object.keys(FX) };
+    return { master, music, store, guess, effects, play };
   }
 
   function create() {
     let ctx, s, was, mode = 'store', stage = 0, n = 0, at = 0, ticks = [], muted = false, volume = 50, song, level, track = Math.random() * SONGS.length | 0, fails = 0;
-    const listeners = [];
+    const listeners = [], v = root.PAWS_VERSION ? '?v=' + root.PAWS_VERSION : '';
+    const files = EFFECTS.map(n => fetch(`sounds/${n}.mp3${v}`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
     try { muted = localStorage.pawsMuted === '1'; volume = Math.min(100, Math.max(0, Number(localStorage.pawsMusic ?? 50))); } catch {}
     const loud = () => (mode === 'guess' ? QUIET : LOUD) * (volume / 50) ** 1.5;      // 50 is the normal level
     const live = () => !!ctx && ctx.state === 'running';
     const tell = () => listeners.forEach(f => f());
-    const play = (name, i) => live() && s.play(name, undefined, i);
+    const play = name => { if (live()) s.play(name); };
     const setMode = m => {
       if (m === mode) return;
       mode = m; n = 0; at = 0;
@@ -119,6 +113,7 @@
           const AC = root.AudioContext || root.webkitAudioContext;
           if (!AC) return;
           ctx = new AC(); s = synth(ctx); s.master.gain.value = muted ? 0 : 1; s.music.gain.value = .8 * (volume / 50) ** 1.5;
+          files.forEach((f, i) => f.then(d => d && ctx.decodeAudioData(d)).then(d => { if (d) s.effects[EFFECTS[i]] = d; }).catch(() => {}));
           ctx.onstatechange = tell; setInterval(pump, 100);
           if (songs()) startSongs();
         } else if (song?.paused) song.play().catch(() => {});
@@ -141,10 +136,9 @@
         if (!p) return;
         if (x.players.length > p.players.length) play('join');
         if (x.phase !== p.phase || x.round !== p.round) {
-          if (x.phase === 'play') play('tape');
-          if (x.phase === 'answer') play(x.players.some(q => q.solved) ? 'reveal' : 'nobody');
-          if (x.phase === 'half') play('reveal');
-          if (x.phase === 'final') play('final');
+          if (x.phase === 'play') play('start');
+          if (x.phase === 'answer' && x.players.some((q, i) => q.solved && !p.players[i]?.solved)) play('right');   // the last one to get it
+          if (x.phase === 'half' || x.phase === 'final') play('winner');
         } else if (x.phase === 'play') {
           if (x.stage !== p.stage) play('zoom');
           x.players.forEach((q, i) => { const o = p.players[i]; if (o && q.solved && !o.solved) play('right'); if (o && q.missed && !q.skipped && !o.missed) play('wrong'); });

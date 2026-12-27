@@ -77,7 +77,7 @@
     for (const f of ['800 20px Bric', '500 20px Archivo', '700 20px Archivo']) document.fonts?.load(f);
     el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
     let raf, was, scene, due, show, size, timers = [];
-    const q = s => el.querySelector(s), later = (f, ms) => timers.push(setTimeout(f, ms)), play = (n, i) => sound?.play(n, i);
+    const q = s => el.querySelector(s), later = (f, ms) => timers.push(setTimeout(f, ms)), play = n => sound?.play(n);
     const stop = () => { timers.forEach(clearTimeout); timers = []; clearTimeout(show); cancelAnimationFrame(raf); };
 
     // Sizes are in em, and 1em is a hundredth of the TV's width.
@@ -133,15 +133,14 @@
       countdown(s, '.time i', '.clock');
     }
     function answer(s) {
-      q('.crew').innerHTML = crew(s); later(() => { el.classList.add('out'); picture('whole', 1500); }, 700);
+      q('.crew').innerHTML = crew(s); later(() => { el.classList.add('out'); picture('whole', 1500); play('zoom'); }, 700);
       if (s.still) q('.real').src = s.still;
       later(() => {
         makeTitle(s.title); titleAt(true);
         const t = q('.title'), parts = [...t.querySelectorAll('span')], beat = Math.min(230, 1700 / parts.length);
-        t.classList.add('on');
+        t.classList.add('on'); play('title');
         if (calm) return t.classList.add('still');
-        parts.forEach((x, i) => later(() => { x.classList.add('up'); play('word', i); }, i * beat));
-        later(() => play('chime'), parts.length * beat + 100);
+        parts.forEach((x, i) => later(() => x.classList.add('up'), i * beat));
       }, 2250);
     }
     function settle(s) {                                  // picture and title in place, for a screen that joins late
@@ -177,7 +176,7 @@
         const movie = p.gained - p.bonus;
         li.querySelector('.gs').innerHTML = p.year ? [...String(p.year)].map(d => `<i>${d}</i>`).join('') : '–'; text(li, '.pt', plus(p.bonus), p.bonus); text(li, '.yp', plus(p.bonus), p.bonus); text(li, '.mv', plus(movie), movie); text(li, '.tt', num(p.score - p.gained));
       });
-      const digit = (i, loud) => { const d = q('.head').children[i]; d.firstChild.textContent = String(s.year)[i]; d.classList.add('on'); if (loud) { play('land', i); if (i === 3) play('chime'); } };
+      const digit = (i, loud) => { const d = q('.head').children[i]; d.firstChild.textContent = String(s.year)[i]; d.classList.add('on'); if (loud) play(i === 3 ? 'last-digit' : 'digit'); };
       const real = ms => { if (!s.still) return; const r = q('.real'); r.style.transition = ms ? 'opacity .8s' : 'none'; r.style.opacity = 1; picture('snap', ms); };
       const at = (t, f) => { if (s.elapsed >= t) f(true); else later(() => f(false), t - s.elapsed); };
       phase('p2');
@@ -192,10 +191,10 @@
       const lis = [...el.querySelectorAll('.panel li')], old = p => p.score - p.gained, best = f => { const m = Math.max(...s.players.map(f)); return s.players.filter(p => f(p) === m); };
       const before = best(old), now = best(p => p.score);
       later(() => {
-        const t0 = performance.now(); if (s.players.some(p => p.gained)) play('count');
+        const t0 = performance.now(); if (s.players.some(p => p.gained)) play('scores');
         (function count() {
           if (!lis[0]?.isConnected) return;
-          const t = Math.min(1, (performance.now() - t0) / 700);
+          const t = Math.min(1, (performance.now() - t0) / 1100);
           each(s, (li, p) => { li.querySelector('.tt').textContent = num(Math.round((old(p) + p.gained * t) / 10) * 10); });
           if (t < 1) return requestAnimationFrame(count);
           const from = lis.map(li => li.offsetTop);
@@ -203,7 +202,6 @@
           lis.forEach((li, i) => { const d = from[i] - li.offsetTop; if (d && !calm) li.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.5,0,.2,1)' }); });
           const took = now.length === 1 && (before.length > 1 || before[0] !== now[0]);
           if (now[0].score) each(s, (li, p) => { if (now.includes(p)) { li.classList.add('first'); li.querySelector('.short').innerHTML = `<mark>${now.length > 1 ? 'Tied for first' : took ? 'Takes the lead' : 'In the lead'}</mark>`; } });
-          if (took) play('lead');
         })();
       }, 900);
     }

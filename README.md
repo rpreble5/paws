@@ -37,6 +37,7 @@ Then the TV shows the title and what everybody guessed, and there's a bonus for 
 
 Press M on the TV computer to mute, or the up and down arrows to change the music volume.
 The songs are in `docs/music`, listed at the top of `docs/sound.js`.
+The sound effects are in `docs/sounds`. To change one, replace its mp3 and keep the name.
 
 ## Use your own pictures
 
@@ -67,5 +68,5 @@ Run `node stamp.js` before uploading, so browsers fetch the new files and don't 
 ## Credits
 
 Movie titles from [Wikidata](https://www.wikidata.org) (public domain, CC0), plus some from vega-datasets and by hand. QR codes by qrcode-generator (MIT).
-Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`). Fonts: Bricolage Grotesque and Archivo (SIL Open Font License, see `docs/fonts`).
+Connections by PeerJS (MIT, see `docs/peerjs-LICENSE.txt`). Sound effects are public domain (CC0), from Wyzowl's [SFX Kit](https://github.com/wyzowl/sfx-kit), plus a typewriter from OpenGameArt. Fonts: Bricolage Grotesque and Archivo (SIL Open Font License, see `docs/fonts`).
 The pictures are AI-made parodies for private fun. The movies belong to their owners.

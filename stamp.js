@@ -5,6 +5,7 @@ const FILES = ['index.html', 'play.html', 'zoom.html', 'style.css', 'game.js', '
 const clean = t => t.replace(/\?v=[0-9a-f]+/g, '').replace(/PAWS_VERSION = '[^']*'/, "PAWS_VERSION = ''");
 const hash = crypto.createHash('sha1');
 for (const f of FILES) hash.update(clean(fs.readFileSync(path.join(D, f), 'utf8')));
+for (const f of fs.readdirSync(path.join(D, 'sounds')).sort()) hash.update(f).update(fs.readFileSync(path.join(D, 'sounds', f)));
 const v = hash.digest('hex').slice(0, 8);
 for (const f of ['index.html', 'play.html', 'zoom.html']) {
   const p = path.join(D, f);
