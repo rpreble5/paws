@@ -14,6 +14,7 @@
     candy: `<g fill="#7fd0c4" ${K}><circle cx="38" cy="26" r="8"/><circle cx="60" cy="24" r="8" fill="#f3a6c0"/><circle cx="49" cy="20" r="8" fill="#9cc95a"/></g><rect x="25" y="30" width="50" height="54" rx="4" fill="#7a3fa0" ${K}/><path d="M27 47h46v18H27z" fill="#f7bd33"/><circle cx="38" cy="56" r="5" fill="#d93a2b"/><circle cx="50" cy="56" r="5" fill="#fff"/><circle cx="62" cy="56" r="5" fill="#3b8a57"/>`
   };
   const head = (kind, c) => `<svg class="pet" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}" stroke="#1c1a22" stroke-width="3"/><g transform="translate(3 3) scale(.94)">${ART[kind] || ART.popcorn}</g></svg>`;
+  const num = n => n.toLocaleString('en-US');
   const ranked = s => [...s.players].sort((a, b) => b.score - a.score);
   const TAPES = ['#c8372d', '#f4b62c', '#1d1b24', '#f7ead0', '#2c4f9e', '#1d1b24', '#e77f34', '#7a2f56', '#f7ead0', '#1d1b24', '#3b8a57'];
   const shelf = n => `<div class="shelf"><b>${['New releases', 'Staff picks', 'Family'][n]}</b>${Array.from({ length: 44 }, (_, i) => {
@@ -50,9 +51,10 @@
       const t0 = performance.now();
       (function count() {
         const t = Math.min(1, (performance.now() - t0) / 700);
-        lis.forEach(li => { const p = s.players[li.dataset.i]; li.lastElementChild.textContent = Math.round((old(p) + p.gained * t) / 10) * 10; });
+        lis.forEach(li => { const p = s.players[li.dataset.i]; li.lastElementChild.textContent = num(Math.round((old(p) + p.gained * t) / 10) * 10); });
         if (t < 1) return requestAnimationFrame(count);
         if (!title.isConnected) return;
+        title.parentNode.classList.add('settled');        // moving a row must not replay its points
         const from = lis.map(li => li.offsetTop);
         [...lis].sort((a, b) => s.players[b.dataset.i].score - s.players[a.dataset.i].score).forEach(li => li.parentNode.append(li));
         lis.forEach((li, i) => { const dy = from[i] - li.offsetTop; if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 500, easing: 'ease-in-out' }); });
@@ -60,7 +62,7 @@
         title.textContent = now.length > 1 ? 'Tied for first!' : `${now[0].name} ${newLead ? 'takes the lead!' : 'stays on top'}`;
         if (newLead) sound?.play('lead');
       })();
-    }, 1500);
+    }, 1900);
   }
 
   function mountTV(el, send, address, sound) {
@@ -87,7 +89,7 @@
     el.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) send({ type: 'next', practice: b.dataset.next === 'practice', lobby: b.dataset.next === 'lobby', game: Number(b.dataset.game) || 0 }); });
     const chips = s => s.players.map(p => `<li>${head(p.kind, p.color)}<b>${esc(p.name)}</b></li>`).join('');
     // The bottom row while guessing: everyone's score, or how their guess went. Nothing changes size.
-    const crew = s => s.players.map(p => `<li class="${p.solved ? 'ok' : p.skipped ? 'skip' : p.missed ? 'no' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><em>${p.solved ? 'Got it!' : p.skipped ? 'Skipped' : p.missed ? 'Wrong' : p.away ? 'Away' : p.score}</em></div></li>`).join('');
+    const crew = s => s.players.map(p => `<li class="${p.solved ? 'ok' : p.skipped ? 'skip' : p.missed ? 'no' : ''}">${head(p.kind, p.color)}<div><b>${esc(p.name)}</b><em>${p.solved ? 'Got it!' : p.skipped ? 'Skipped' : p.missed ? 'Wrong' : p.away ? 'Away' : num(p.score)}</em></div></li>`).join('');
     const countdown = where => {
       const clock = el.querySelector(where);
       (function frame() {
@@ -155,16 +157,17 @@
         if (s.still) new Image().src = s.still;           // ready for the reveal
         asking(s);
       }
-      if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal">${box(s.year)}
-        <div class="side"><h3>${s.players.some(p => p.gained) ? 'This round' : 'No points this time'}</h3><ol>${s.players.map((p, i) => [p, i]).sort((a, b) => (b[0].score - b[0].gained) - (a[0].score - a[0].gained)).map(([p, i]) => `<li data-i="${i}">${head(p.kind, p.color)}<b>${esc(p.name)}<small>${p.year ? p.year + (p.bonus === 300 ? ', exact!' : '') : 'no year'}</small></b><em>${p.gained ? '+' + p.gained : ''}</em><strong>${p.score - p.gained}</strong></li>`).join('')}</ol>
+      if (s.phase === 'reveal') el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${lights}</div><div class="reveal asking tally">${box(s.year)}
+        <div class="side scores"><h3>${s.players.some(p => p.gained) ? 'This round' : 'No points this time'}</h3>
+        <div class="cols" aria-hidden="true"><span>Movie</span><span>Year</span><span>Total</span></div><ol>${s.players.map((p, i) => [p, i]).sort((a, b) => (b[0].score - b[0].gained) - (a[0].score - a[0].gained)).map(([p, i]) => { const movie = p.gained - p.bonus; return `<li data-i="${i}">${head(p.kind, p.color)}<b>${esc(p.name)}<small>${p.year ? `said ${p.year}` : 'no year'}</small></b><em class="${movie ? 'got' : ''}">${movie ? '+' + num(movie) : '0'}</em><em class="yr ${p.bonus ? 'got' : ''}">${p.bonus ? '+' + p.bonus : '0'}</em><strong>${num(p.score - p.gained)}</strong></li>`; }).join('')}</ol>
         <button data-next>${s.nth < s.of ? 'Next rental' : 'See the scores'}</button></div></div>`;
       if (s.phase === 'reveal') updateScores(el, s, sound);
       if (s.phase === 'half') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Intermission</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 1 ? 'Tied for first!' : esc(w[0].name) + ' is ahead'}</p>${awards(s)}</div>
-        <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
+        <div class="receipt"><h3>After game ${s.game}</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${num(p.score)}</strong></li>`).join('')}</ol><p>Grab a snack. Scores carry over.</p><div class="go"><button data-next>Start game ${s.after}</button><button class="alt" data-next="lobby">Stop here</button></div></div></div>`; }
       if (s.phase === 'final') { const r = ranked(s), w = r.filter(p => p.score === r[0].score);
         el.innerHTML = `<div class="store">${[0, 1, 2].map(shelf).join('')}${snow + lights}</div><div class="final"><div class="frame"><h2>Employee of the month</h2><div class="photo">${w.slice(0, 3).map(p => head(p.kind, p.color)).join('')}</div><p>${w.length > 2 ? w.length + '-way tie!' : w.map(p => esc(p.name)).join(' & ')}</p>${awards(s)}</div>
-        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${p.score}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Happy holidays!</p><button data-next>Back to the lobby</button></div></div>`; }
+        <div class="receipt"><h3>Paws &amp; Rewind</h3><ol>${r.map(p => `<li><b>${esc(p.name)}</b><strong>${num(p.score)}</strong></li>`).join('')}</ol><p>Late fees: $0.00. Happy holidays!</p><button data-next>Back to the lobby</button></div></div>`; }
       if (s.phase === 'half' || s.phase === 'final') gallery(s);
     };
   }
@@ -227,9 +230,9 @@
             : `<form class="ask keypad" autocomplete="off"><h2>${esc(s.title)}</h2><p>What year did it come out?</p><input type="hidden" name="year"><output aria-label="Year">${'<i></i>'.repeat(4)}</output>
               <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-key="${n}">${n}</button>`).join('')}<button type="button" class="alt" data-skip>Skip</button><button type="button" data-key="0">0</button><button type="button" class="alt" data-key="del" aria-label="Delete">⌫</button></div>
               <button class="lock" disabled>Lock it in</button></form>`)
-          : s.phase === 'reveal' ? `<h2>${esc(s.title)} (${s.year})</h2><h2 class="big">${p.gained ? '+' + p.gained : 'No points'}</h2><p>${p.bonus ? `Includes ${p.bonus} for the year. ` : ''}${p.score} total</p>${next(s.nth < s.of ? 'Next rental' : 'See the scores')}`
-          : s.phase === 'half' ? `${card}<h2>${p.score} points</h2><p>Game ${s.game} done</p>${next(`Start game ${s.after}`)}${host ? '<button class="alt" data-next="lobby">Stop here</button>' : ''}`
-          : `${card}<h2>${p.score} points</h2>${next('Back to the lobby')}`;
+          : s.phase === 'reveal' ? `<h2>${esc(s.title)} (${s.year})</h2><dl class="slip"><div><dt>Movie</dt><dd>${p.gained - p.bonus ? '+' + num(p.gained - p.bonus) : 0}</dd></div><div><dt>Year<small>${p.year ? `you said ${p.year}` : 'no guess'}</small></dt><dd>${p.bonus ? '+' + p.bonus : 0}</dd></div><div class="sum"><dt>Total</dt><dd>${num(p.score)}</dd></div></dl>${next(s.nth < s.of ? 'Next rental' : 'See the scores')}`
+          : s.phase === 'half' ? `${card}<h2>${num(p.score)} points</h2><p>Game ${s.game} done</p>${next(`Start game ${s.after}`)}${host ? '<button class="alt" data-next="lobby">Stop here</button>' : ''}`
+          : `${card}<h2>${num(p.score)} points</h2>${next('Back to the lobby')}`;
         if (s.phase === 'play' && !p?.solved) el.querySelector('input')?.focus({ preventScroll: true });
       }
       if (!p) pick(s);

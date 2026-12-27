@@ -124,3 +124,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.phone .keys button{min-height:62px;padding:0;font-size:29px}.phone .keys .alt{font-size:19px}.phone .keypad .lock{min-height:60px;font-size:23px}
 @media(max-height:640px){.phone:has(.keypad){padding:10px 14px}.phone .keypad{gap:7px;padding:12px}.phone .keys button{min-height:50px}.keys{gap:7px}.keypad output i{height:50px;font-size:31px;line-height:45px}.phone .keypad .lock{min-height:50px}}
 .phone .keys button{background:#14595a;color:#fff;box-shadow:0 5px 0 #0a3435}.phone .keys .alt{background:#3a3644;box-shadow:0 5px 0 #1d1b24}
+/* Scoreboard: movie points, year points, then the total */
+.scores .cols{display:flex;justify-content:flex-end;gap:.4em;font-weight:900;font-size:.8em;margin-bottom:-.3em;padding-right:.1em}.scores .cols span{width:4em;text-align:center}.scores .cols span:last-child{width:5.2em}
+.scores li{gap:.4em}.scores li b{min-width:0}.scores li em{width:3.2em;text-align:center;font-weight:900;color:#1d1b2470;border-radius:.3em;padding:.12em 0;animation:pop .35s .4s backwards}.scores li .yr{animation-delay:1.1s}
+.scores li em.got{background:#bfe3dc;color:#0a4a4b}.scores li .yr.got{background:#f9d9e3;color:#8c1f45}
+.scores li strong{width:4.16em;text-align:center;background:var(--sun);border-radius:.3em;padding:.12em 0}
+.tally h3{min-height:1.2em!important}
+@keyframes pop{from{opacity:0;transform:scale(.4)}70%{transform:scale(1.15)}}
+.slip{width:100%;max-width:320px;background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 18px;text-align:left}.slip div{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px dashed #1d1b2440;font-size:20px;font-weight:900}.slip small{display:block;font-weight:400;font-size:15px}.slip dd{margin:0;font:400 26px 'Bowlby One',Impact,sans-serif}
+.slip .sum{border:0;background:var(--sun);margin:0 -18px -6px;padding:12px 18px;border-radius:0 0 10px 10px}.slip .sum dd{font-size:34px}
+@media(prefers-reduced-motion:reduce){.scores li em{animation:none}}
+.scores.settled li em{animation:none}
