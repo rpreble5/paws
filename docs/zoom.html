@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=4d3b07d6"><script>window.PAWS_VERSION = '4d3b07d6';</script><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=6ccb97e4"><script>window.PAWS_VERSION = '6ccb97e4';</script><style>
 html,body{height:100%;overflow:hidden;background:var(--deep)}body{margin:0;color:var(--paper);font:16px/1.3 Archivo,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{height:100dvh;max-width:920px;margin:auto;box-sizing:border-box;padding:8px 12px;display:grid;grid-template-rows:auto auto auto auto minmax(90px,1fr) auto;gap:8px}
 button{touch-action:manipulation}
@@ -34,7 +34,7 @@ dialog input{box-sizing:border-box;width:100%;font:16px Archivo,Arial,sans-serif
 <dialog id="oops"><h2>This editor link has stopped working</h2><p>Your changes are still here. Ask the person who sent you the link for a new one, then open it on this device and tap Save again.</p><div class="row"><button type="button" id="ok">OK</button></div></dialog>
 <textarea id="text" readonly hidden aria-label="Your changes"></textarea>
 <div class="play" id="show" hidden><div class="view"><img alt=""></div><p></p></div>
-<script src="game.js?v=4d3b07d6"></script><script src="ui.js?v=4d3b07d6"></script><script>
+<script src="game.js?v=6ccb97e4"></script><script src="ui.js?v=6ccb97e4"></script><script>
 const $ = id => document.getElementById(id), COLORS = ['#f7bd33', '#ff8f70', '#7fe0d0', '#f3a6c0', '#fff8e8'];
 const { fit, SHAPE, frames } = PawsGame, place = PawsUI.place, WHOLE = [.5, .5, 1], MIN = .04, MAX = 1 / SHAPE;
 const key = m => m.image.replace(/^images\/|\.\w+$/g, ''), round = f => f.map(r => r.map(n => Math.round(n * 1e4) / 1e4));
