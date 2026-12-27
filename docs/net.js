@@ -10,7 +10,7 @@
     let code, peer, tries = 0;
     const phones = new Map();                          // connection -> { id, seen }
     try { code = localStorage.pawsCode; } catch {}
-    const send = (c, m) => { if (c.open) c.send(m); };
+    const send = (c, m) => { if (c.open) c.send({ v: root.PAWS_VERSION, ...m }); };
     const push = () => phones.forEach((p, c) => { if (p.id) send(c, { view: game.view(p.id) }); });
     const drop = c => {
       const p = phones.get(c);
@@ -65,6 +65,14 @@
   // Phone side. Keeps trying to get back in after the phone sleeps or the wifi drops.
   function join(code, id, draw, status) {
     let peer, conn, heard = 0, timer;
+    // A phone on another version than the TV refreshes once. If they still differ, the TV needs it.
+    const matches = v => {
+      if (v === root.PAWS_VERSION) return true;
+      let tried = v || 'old';
+      try { tried = sessionStorage.pawsTried; sessionStorage.pawsTried = v || 'old'; } catch {}
+      if (tried !== (v || 'old')) { location.reload(); return false; }
+      status('Please refresh the page on the TV.'); return true;
+    };
     const again = (ms = 2000) => { clearTimeout(timer); timer = setTimeout(start, ms); };
     function start() {
       clearTimeout(timer);
@@ -75,7 +83,7 @@
         if (mine !== peer) return;
         const c = conn = mine.connect(NAME + code, { reliable: true });
         c.on('open', () => { heard = Date.now(); c.send({ type: 'hello', id }); });
-        c.on('data', m => { heard = Date.now(); if (m.view && c === conn) { status(''); draw(m.view); } });
+        c.on('data', m => { heard = Date.now(); if (m.view && c === conn) { status(''); if (matches(m.v)) draw(m.view); } });
         c.on('close', () => { if (mine === peer) { status('Reconnecting…'); again(); } });
       });
       mine.on('error', e => {

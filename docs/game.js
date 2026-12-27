@@ -190,6 +190,10 @@
       if (!d.players.length || deck.some(m => !m) || !['lobby', 'play', 'year', 'reveal', 'half', 'final'].includes(d.phase)) return false;
       const { phase, round, game, practising, stage } = d;
       Object.assign(this, { phase, round, game, practising, stage, deck, players: d.players.map(p => ({ ...p, away: false })) });
+      this.players.forEach((p, i) => {
+        if (ICONS[p.kind]) return;
+        p.kind = Object.keys(ICONS).find(k => !this.players.some(o => o.kind === k)); p.color = ICONS[p.kind];
+      });
       // The current step gets its full time again.
       this.start = Date.now(); this.limit = phase === 'year' ? Math.min(this.ms, 20000) : this.ms;
       if (phase === 'play' || phase === 'year') this.wait(this.limit);

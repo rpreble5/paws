@@ -52,6 +52,10 @@ Put 4:3 pictures in `docs/images`, then edit `docs/movies.json`:
 
 Phones suggest titles from `docs/titles.json`. Movies in your game are added automatically.
 
+## After changing anything
+
+Run `node stamp.js` before uploading, so browsers fetch the new files and don't mix them with old ones.
+
 ## Credits
 
 Title list based on the movies data in vega-datasets, plus additions. QR codes by qrcode-generator (MIT).
