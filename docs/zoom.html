@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=f1e28a2a"><script>window.PAWS_VERSION = 'f1e28a2a';</script><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com"><title>Zoom editor - Paws & Rewind</title><link rel="stylesheet" href="style.css?v=ac6dc27f"><script>window.PAWS_VERSION = 'ac6dc27f';</script><style>
 html,body{height:100%;overflow:hidden;background:var(--deep)}body{margin:0;color:var(--paper);font:16px/1.3 Archivo,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{height:100dvh;max-width:920px;margin:auto;box-sizing:border-box;padding:8px 12px;display:grid;grid-template-rows:auto auto auto auto minmax(90px,1fr) auto;gap:8px}
 button{touch-action:manipulation}
@@ -30,10 +30,11 @@ dialog input{box-sizing:border-box;width:100%;font:16px Archivo,Arial,sans-serif
 <dialog id="ask"><h2>Connect this editor</h2><p>You only do this once on each device. The key works for <b class="proj"></b> alone.</p>
 <ol><li><a id="make" target="_blank" rel="noopener">Open GitHub's new key page</a> and sign in.</li><li>Give the key a name and choose when it expires.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b class="proj"></b>.</li><li>Under <b>Permissions</b>, add <b>Contents</b> and set it to <b>Read and write</b>.</li><li>Generate the key, copy it and paste it here.</li></ol>
 <form id="connect"><label for="key">Your key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="bad" role="alert"></p>
-<div class="row"><button>Connect and save</button><button type="button" class="alt" id="copy">Copy changes instead</button><button type="button" class="alt" id="forget">Remove key</button><button type="button" class="alt" id="close">Close</button></div></form></dialog>
+<div class="row"><button>Connect and save</button><button type="button" class="alt" id="copy">Copy changes instead</button><button type="button" class="alt" id="share">Copy private editor link</button><button type="button" class="alt" id="forget">Remove key</button><button type="button" class="alt" id="close">Close</button></div></form></dialog>
+<dialog id="oops"><h2>This editor link has stopped working</h2><p>Your changes are still here. Ask the person who sent you the link for a new one, then open it on this device and tap Save again.</p><div class="row"><button type="button" id="ok">OK</button></div></dialog>
 <textarea id="text" readonly hidden aria-label="Your changes"></textarea>
 <div class="play" id="show" hidden><div class="view"><img alt=""></div><p></p></div>
-<script src="game.js?v=f1e28a2a"></script><script src="ui.js?v=f1e28a2a"></script><script>
+<script src="game.js?v=ac6dc27f"></script><script src="ui.js?v=ac6dc27f"></script><script>
 const $ = id => document.getElementById(id), COLORS = ['#f7bd33', '#ff8f70', '#7fe0d0', '#f3a6c0', '#fff8e8'];
 const { fit, SHAPE, frames } = PawsGame, place = PawsUI.place, WHOLE = [.5, .5, 1], MIN = .04, MAX = 1 / SHAPE;
 const key = m => m.image.replace(/^images\/|\.\w+$/g, ''), round = f => f.map(r => r.map(n => Math.round(n * 1e4) / 1e4));
@@ -52,6 +53,17 @@ try { if (localStorage.pawsZooms) { drafts = { ...JSON.parse(localStorage.pawsZo
 // Saved changes take a minute to reach the site. Until then they're remembered here.
 { const s = read('pawsSaved'); if (Date.now() - s.at < 600000) saved = s.zooms; }
 const keepDrafts = () => store.set('pawsZooms', Object.keys(drafts).length ? JSON.stringify(drafts) : '');
+// A private editor link carries the key after the #, which browsers never send to a website.
+// It's stored and taken out of the address right away. Someone who connected their own key keeps it.
+{
+  const k = /^#key=([\w-]{20,})$/.exec(location.hash);
+  if (k) {
+    if (!store.get('pawsKey') || store.get('pawsGuest')) { store.set('pawsKey', k[1]); store.set('pawsGuest', '1'); }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+addEventListener('hashchange', () => { if (location.hash.startsWith('#key=')) location.reload(); });
+const guest = () => !!store.get('pawsGuest');
 const base = m => saved[key(m)] || original(m);
 
 function set(f) {
@@ -62,7 +74,7 @@ function set(f) {
   keepDrafts();
   draw();
 }
-const change = () => { if (busy) return; const n = Object.keys(drafts).length; $('count').textContent = n ? `${n} ${n === 1 ? 'movie' : 'movies'} to save` : 'No changes yet'; $('save').disabled = !n; $('keys').hidden = !store.get('pawsKey'); };
+const change = () => { if (busy) return; const n = Object.keys(drafts).length; $('count').textContent = n ? `${n} ${n === 1 ? 'movie' : 'movies'} to save` : 'No changes yet'; $('save').disabled = !n; $('keys').hidden = guest() || !store.get('pawsKey'); };
 function draw() {
   const all = [...now, WHOLE], whole = step > 3;
   document.querySelectorAll('.f').forEach((b, i) => {
@@ -132,7 +144,7 @@ $('prev').addEventListener('click', () => open(at - 1)); $('next').addEventListe
 $('reset').addEventListener('click', () => { delete drafts[key(movies[at])]; const s = step; open(at); step = s; keepDrafts(); draw(); });
 addEventListener('keydown', e => {
   if (!$('show').hidden) { if (e.key === 'Escape') stop(); return; }
-  if ($('ask').open) return;
+  if ($('ask').open || $('oops').open) return;
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && step < 4) { e.preventDefault(); const [x, y, h] = now[step]; set([x + d[0] * h * .05, y + d[1] * h * .05, h]); }
@@ -184,10 +196,11 @@ async function publish(zooms) {
   await hub('/git/refs/heads/' + branch, 'PATCH', { sha: commit.sha });
 }
 function ask(problem = '') {
+  if (guest()) return $('oops').showModal();
   document.querySelectorAll('.proj').forEach(b => { b.textContent = PROJECT; });
   $('make').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: PROJECT.split('/')[1] + ' zoom editor', target_name: PROJECT.split('/')[0], contents: 'write' });
   $('ask').querySelector('.bad').textContent = problem; $('key').value = '';
-  $('forget').hidden = !store.get('pawsKey'); $('copy').hidden = !Object.keys(drafts).length;
+  $('forget').hidden = $('share').hidden = !store.get('pawsKey'); $('copy').hidden = !Object.keys(drafts).length;
   $('connect').querySelector('button').textContent = Object.keys(drafts).length ? 'Connect and save' : 'Connect';
   if (!$('ask').open) $('ask').showModal();
 }
@@ -214,6 +227,13 @@ async function save() {
 }
 $('save').addEventListener('click', save);
 $('keys').addEventListener('click', () => ask());
+$('ok').addEventListener('click', () => $('oops').close());
+$('share').addEventListener('click', async () => {
+  const link = location.href.split('#')[0] + '#key=' + store.get('pawsKey');
+  $('ask').close();
+  try { await navigator.clipboard.writeText(link); $('count').textContent = 'Link copied. Send it only to people who may edit.'; }
+  catch { $('text').hidden = false; $('text').value = link; $('text').select(); $('count').textContent = 'Copy this link.'; }
+});
 $('close').addEventListener('click', () => $('ask').close());
 $('forget').addEventListener('click', () => { store.set('pawsKey', ''); $('ask').close(); change(); });
 $('connect').addEventListener('submit', e => {

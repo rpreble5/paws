@@ -57,7 +57,8 @@ Phones suggest titles from `docs/titles.json`. Movies in your game are added aut
 
 Open `docs/zoom.html` on the web page, adjust the frames and choose "Save".
 The first time, it asks for a GitHub key: a fine-grained token for this one repository, with Contents set to read and write.
-The key stays in that browser. To save without one, choose "Copy changes instead", put the text in a file
+The key stays in that browser. "Key" then "Copy private editor link" makes a link that lets someone else edit without any setup.
+Anyone with that link can change this game, so treat it like a password. To save without one, choose "Copy changes instead", put the text in a file
 and run `node zooms.js that-file.txt`.
 
 ## After changing anything
