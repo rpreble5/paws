@@ -30,15 +30,19 @@
   // An exact title comes first, then titles that start with the text, then titles with a later word that does.
   // Each group is alphabetical (ignoring The/A/An), so the order never hints at which movies are in the game.
   const sortKey = t => t.replace(/^(the|a|an) /i, '');
-  function suggest(titles, text, max = 100) {
+  const ready = new WeakMap();                      // each list is prepared once, so typing stays quick
+  function suggest(titles, text, max = 200) {
     const q = norm(text);
     if (q.length < 2) return [];
+    if (!ready.has(titles)) ready.set(titles, titles.map(t => {
+      const w = t.split(/[\s:\-]+/);
+      return { t, n: norm(t), later: w.slice(1).map((_, i) => norm(w.slice(i + 1).join(' '))) };
+    }));
     const exact = [], starts = [], inside = [];
-    for (const t of titles) {
-      const n = norm(t);
+    for (const { t, n, later } of ready.get(titles)) {
       if (n === q) exact.push(t);
       else if (n.startsWith(q)) starts.push(t);
-      else if (t.split(/[\s:\-]+/).some((_, i, w) => i && norm(w.slice(i).join(' ')).startsWith(q))) inside.push(t);
+      else if (later.some(l => l.startsWith(q))) inside.push(t);
     }
     const az = l => l.sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'en', { numeric: true }));
     return [...az(exact), ...az(starts), ...az(inside)].slice(0, max);
