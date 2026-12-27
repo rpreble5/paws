@@ -59,7 +59,7 @@
   {"game": 8, "title": "The Sixth Sense", "year": 1999, "image": "images/sixthsense.jpg", "x": 60, "y": 97, "zoom": 11, "also": ["6th Sense"], "still": "stills/sixthsense.jpg"},
   {"game": 8, "title": "Labyrinth", "year": 1986, "image": "images/labyrinth.jpg", "x": 62, "y": 8, "zoom": 11, "still": "stills/labyrinth.jpg"},
   {"game": 8, "title": "Aliens", "year": 1986, "image": "images/aliens.jpg", "x": 68, "y": 88, "zoom": 11, "also": ["Aliens 2"], "still": "stills/aliens.jpg"},
-  {"game": 8, "title": "A Nightmare on Elm Street", "year": 1984, "image": "images/elmstreet.jpg", "x": 60, "y": 97, "zoom": 11, "also": ["Nightmare on Elm Street"]},
+  {"game": 8, "title": "A Nightmare on Elm Street", "year": 1984, "image": "images/elmstreet.jpg", "x": 60, "y": 97, "zoom": 11, "also": ["Nightmare on Elm Street"], "still": "stills/elmstreet.jpg"},
   {"game": 8, "title": "Pirates of the Caribbean: Dead Man's Chest", "year": 2006, "image": "images/pirates.jpg", "x": 35, "y": 97, "zoom": 11, "also": ["Pirates of the Caribbean", "Dead Man's Chest", "Pirates of the Caribbean 2"], "still": "stills/pirates.jpg"},
   {"game": 8, "title": "Moulin Rouge!", "year": 2001, "image": "images/moulin.jpg", "x": 33, "y": 95, "zoom": 11, "still": "stills/moulin.jpg"},
   {"game": 8, "title": "Willy Wonka & the Chocolate Factory", "year": 1971, "image": "images/wonka.jpg", "x": 45, "y": 97, "zoom": 11, "also": ["Willy Wonka"], "still": "stills/wonka.jpg"}
